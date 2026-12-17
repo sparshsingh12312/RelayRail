@@ -23,7 +23,7 @@ test('MVP flow: delay → silence (no false alarm) → fog → at risk with plan
   await expect(page.getByTestId('freshness')).toContainText('Last train update');
   await expect(page.getByTestId('visibility')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Add 5 minutes of delay' }).click();
+  await page.getByRole('button', { name: '+5 min delay' }).click();
   await expect(page.getByText('5 min late')).toBeVisible();
 
   await page.getByRole('button', { name: 'Go silent 25 min' }).click();
@@ -54,7 +54,7 @@ test('MVP flow: delay → silence (no false alarm) → fog → at risk with plan
 
 test('a 30-minute delay is a missed connection with plan B', async ({ page }) => {
   await startDemo(page);
-  await page.getByRole('button', { name: 'Add 30 minutes of delay' }).click();
+  await page.getByRole('button', { name: '+30 min delay' }).click();
   await expect(page.getByTestId('risk-word')).toHaveText('Missed');
   await expect(page.getByTestId('planb')).toContainText('Haryana Link');
 });

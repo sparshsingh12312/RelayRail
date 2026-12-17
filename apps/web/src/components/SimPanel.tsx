@@ -72,7 +72,7 @@ export function SimPanel({ view, busy, onSim, onEvaluate }: Props) {
             <Btn
               key={m}
               onClick={() => onSim({ action: 'delay', value: m })}
-              label={`Add ${m} minutes of delay`}
+              label={`+${m} min delay`}
             >
               +{m} min
             </Btn>

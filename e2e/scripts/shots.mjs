@@ -11,7 +11,7 @@ await page.screenshot({ path: `${out}/01-home.png`, fullPage: true });
 await page.getByTestId('demo-button').click();
 await page.getByTestId('dashboard').waitFor();
 await page.screenshot({ path: `${out}/02-dashboard-safe.png`, fullPage: true });
-await page.getByRole('button', { name: 'Add 5 minutes of delay' }).click();
+await page.getByRole('button', { name: '+5 min delay' }).click();
 await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'Go silent 25 min' }).click();
 await page.waitForTimeout(1000);
