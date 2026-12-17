@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+coverage
+cdk.out
+node_modules
+docs/video
