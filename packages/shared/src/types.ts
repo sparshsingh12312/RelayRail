@@ -117,6 +117,8 @@ export interface TripViewDto {
   expectedArrival: number;
   expectedDeparture: number;
   transferNeedMin: number;
+  /** Median minutes between Leg 1 arriving and Leg 2 leaving. */
+  gapMedianMin: number;
   slackMedianMin: number;
   slackP10Min: number;
   slackP90Min: number;

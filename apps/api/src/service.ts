@@ -282,6 +282,7 @@ export function buildView(bundle: db.TripBundle, now: number, fog: FogDto): Trip
     expectedArrival: risk.expectedArrival,
     expectedDeparture: risk.expectedDeparture,
     transferNeedMin: risk.transferNeedMin,
+    gapMedianMin: risk.gapMedianMin,
     slackMedianMin: risk.slackMedianMin,
     slackP10Min: risk.slackP10Min,
     slackP90Min: risk.slackP90Min,

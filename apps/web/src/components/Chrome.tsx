@@ -1,0 +1,85 @@
+import { WifiOff } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+
+/** Fog drifting over the page. Denser when visibility is low; off for reduced motion via CSS. */
+export function FogLayer({ visibilityM }: { visibilityM: number | null | undefined }) {
+  const v = visibilityM ?? 3000;
+  const opacity = v >= 1000 ? 0.35 : v >= 500 ? 0.6 : v >= 200 ? 0.85 : 1;
+  return (
+    <>
+      <div className="fog-layer" style={{ opacity }} aria-hidden="true" />
+      <div className="fog-layer slow" style={{ opacity: opacity * 0.8 }} aria-hidden="true" />
+    </>
+  );
+}
+
+export function OfflineBanner() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  if (online) return null;
+  return (
+    <div
+      role="alert"
+      className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-missed px-3 py-2 text-sm font-medium text-white"
+    >
+      <WifiOff size={16} aria-hidden="true" /> You're offline. Showing the last known status.
+    </div>
+  );
+}
+
+export function Shell({
+  children,
+  visibilityM,
+}: {
+  children: ReactNode;
+  visibilityM?: number | null;
+}) {
+  return (
+    <div className="relative min-h-dvh overflow-x-hidden">
+      <FogLayer visibilityM={visibilityM} />
+      <OfflineBanner />
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-10">
+        <header className="flex items-center justify-between py-4">
+          <Link
+            to="/"
+            className="flex min-h-11 items-center gap-2 text-[17px] font-extrabold tracking-tight text-ink"
+          >
+            <img src="/favicon.svg" alt="" className="size-7" /> FOG MODE
+          </Link>
+          <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs text-haze">
+            Sample timetable
+          </span>
+        </header>
+        <main className="flex flex-1 flex-col">{children}</main>
+        <footer className="mt-10 space-y-1 text-xs leading-relaxed text-haze">
+          <p>
+            Sample timetable with invented trains, and a simulated train feed: India has no public
+            real-time train-status API, and we don't scrape one.
+          </p>
+          <p>
+            Visibility data by{' '}
+            <a
+              className="underline underline-offset-2"
+              href="https://open-meteo.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open-Meteo.com
+            </a>{' '}
+            (CC BY 4.0). Built on AWS.
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+}
