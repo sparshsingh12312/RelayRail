@@ -8,9 +8,15 @@ Live status of the plan (PROMPT 2 §8). Deadline: **Sun 20 Dec 2026, 18:00 IST**
 - [x] Monorepo scaffold, ESLint/Prettier, CI workflow
 - [x] `packages/engine` (risk model, alert policy, plan B) — 71 tests, 100% line coverage
 - [x] `packages/shared` (zod schemas, DTOs, IST time helpers), `packages/data` (12 stations, 21 sample trains)
-- [ ] CDK stack + API + evaluator + fog fetcher deployed to ap-southeast-2
-- [ ] Web app
-- [ ] Amplify deploy + exit check
+- [x] CDK stack + API + evaluator + fog fetcher deployed to ap-southeast-2 (Fri ~01:00 IST). All endpoints curl-tested: stations, trains, create/get/delete trip, timeline, sim, evaluate, subscribe; 404/400/BAD_JSON typed errors; CORS allows only the Amplify origin + localhost. Scheduler runs evaluator every 2 min and fog fetcher every 30 min; live Open-Meteo visibility stored.
+- [x] Web app first pass, deployed to Amplify: https://main.d2wrkiyyy4mi4c.amplifyapp.com
+- [ ] Waiting on krishna: SNS email confirmation click (exit check), `gh auth refresh -s workflow` (CI file kept in ~/.fogmode/pending/ci.yml)
+- [ ] Exit check on live URL: demo trip → delay → AT RISK → email → clear → safe again → plan B
+- [ ] Playwright E2E on live URL, Lighthouse, first-time-user test
+
+## Live endpoints
+- Web: https://main.d2wrkiyyy4mi4c.amplifyapp.com
+- API: https://np674tvir6.execute-api.ap-southeast-2.amazonaws.com
 
 ## Final checklist (§11)
 
