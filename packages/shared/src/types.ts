@@ -51,6 +51,8 @@ export interface SimStateDto {
   /** Feed silent until this simulated time (epoch ms), or null. */
   silentUntil: number | null;
   fogOverride: boolean;
+  /** Simulated time fog was turned on (the train starts losing time from here). */
+  fogOnAt: number | null;
   slowTransfer: boolean;
 }
 

@@ -1,0 +1,23 @@
+{
+  "name": "@fogmode/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-sns": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0",
+    "@fogmode/data": "workspace:*",
+    "@fogmode/engine": "workspace:*",
+    "@fogmode/shared": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "aws-sdk-client-mock": "^4.1.0"
+  }
+}
