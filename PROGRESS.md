@@ -12,7 +12,11 @@ Live status of the plan (PROMPT 2 §8). Deadline: **Sun 20 Dec 2026, 18:00 IST**
 - [x] Web app first pass, deployed to Amplify: https://main.d2wrkiyyy4mi4c.amplifyapp.com
 - [ ] Waiting on krishna: SNS email confirmation click (exit check), `gh auth refresh -s workflow` (CI file kept in ~/.fogmode/pending/ci.yml)
 - [ ] Exit check on live URL: demo trip → delay → AT RISK → email → clear → safe again → plan B
-- [ ] Playwright E2E on live URL, Lighthouse, first-time-user test
+- [x] Playwright E2E on live URL: 7/7 pass (Fri 01:40)
+- [x] Lighthouse mobile: home 100/100/100/100; dashboard perf 98, a11y 100, BP 100
+- [x] README, CREDITS, architecture diagram, WRITEUP draft, video script
+- [ ] First-time-user test (Sat), design changes from krishna's review, extras §2.2
+- [ ] Team names for WRITEUP
 
 ## Live endpoints
 - Web: https://main.d2wrkiyyy4mi4c.amplifyapp.com
