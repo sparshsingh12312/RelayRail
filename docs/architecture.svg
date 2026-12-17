@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94A3B8"/></marker>
+    <style>
+      .box{fill:#1E293B;stroke:#334155;stroke-width:2;rx:14}
+      .aws{fill:#1E293B;stroke:#F59E0B;stroke-width:2}
+      .t{fill:#E2E8F0;font-size:19px;font-weight:700}
+      .s{fill:#94A3B8;font-size:14px}
+      .l{stroke:#94A3B8;stroke-width:2;fill:none;marker-end:url(#a)}
+      .lt{fill:#94A3B8;font-size:13px}
+    </style>
+  </defs>
+  <rect width="1200" height="640" fill="#0F172A"/>
+  <text x="40" y="52" fill="#E2E8F0" font-size="28" font-weight="800">FOG MODE architecture</text>
+  <text x="40" y="80" class="s">Everything runs in one AWS Region: ap-southeast-2. Orange outline = AWS service.</text>
+  <rect x="40" y="250" width="440" height="0"/>
+  <rect x="955" y="520" width="215" height="80" rx="14" fill="none" stroke="#334155" stroke-dasharray="6 6"/>
+  <g transform="translate(40,140)"><rect class="box" width="180" height="90" rx="14"/><text x="20" y="38" class="t">Commuter</text><text x="20" y="62" class="s">Phone browser</text></g>
+  <g transform="translate(290,140)"><rect class="aws" width="200" height="90" rx="14"/><text x="20" y="38" class="t">Amplify Hosting</text><text x="20" y="62" class="s">React web app</text></g>
+  <g transform="translate(40,330)"><rect class="aws" width="200" height="90" rx="14"/><text x="20" y="38" class="t">API Gateway</text><text x="20" y="62" class="s">HTTP API, CORS, throttle</text></g>
+  <g transform="translate(330,330)"><rect class="aws" width="200" height="90" rx="14"/><text x="20" y="38" class="t">Lambda: api</text><text x="20" y="62" class="s">trips · sim · subscribe</text></g>
+  <g transform="translate(610,140)"><rect class="aws" width="255" height="90" rx="14"/><text x="20" y="38" class="t">EventBridge Scheduler</text><text x="20" y="62" class="s">every 2 min · every 30 min</text></g>
+  <g transform="translate(620,330)"><rect class="aws" width="230" height="90" rx="14"/><text x="20" y="38" class="t">Lambda: evaluator</text><text x="20" y="62" class="s">risk engine + alert policy</text></g>
+  <g transform="translate(940,140)"><rect class="aws" width="220" height="90" rx="14"/><text x="20" y="38" class="t">Lambda: fogFetcher</text><text x="20" y="62" class="s">visibility per station</text></g>
+  <g transform="translate(940,330)"><rect class="box" width="220" height="90" rx="14"/><text x="20" y="38" class="t">Open-Meteo</text><text x="20" y="62" class="s">hourly visibility (CC BY 4.0)</text></g>
+  <g transform="translate(330,500)"><rect class="aws" width="230" height="100" rx="14"/><text x="20" y="38" class="t">DynamoDB</text><text x="20" y="62" class="s">trips, reports, evaluations,</text><text x="20" y="82" class="s">alert state, fog cache (TTL)</text></g>
+  <g transform="translate(620,500)"><rect class="aws" width="230" height="100" rx="14"/><text x="20" y="38" class="t">SNS alerts topic</text><text x="20" y="62" class="s">email, filtered by tripId</text><text x="20" y="82" class="s">AT RISK · MISSED · safe again</text></g>
+  <g transform="translate(40,500)"><rect class="aws" width="230" height="100" rx="14"/><text x="20" y="38" class="t">CloudWatch</text><text x="20" y="62" class="s">logs, dashboard,</text><text x="20" y="82" class="s">Lambda error alarm</text></g>
+  <text x="975" y="566" class="t" font-size="17">Commuter's inbox</text>
+  <path class="l" d="M220 185H286"/>
+  <path class="l" d="M130 232V326"/><text x="140" y="285" class="lt">JSON over HTTPS, 15 s polling</text>
+  <path class="l" d="M240 375H326"/>
+  <path class="l" d="M430 422V496"/>
+  <path class="l" d="M735 232V326"/><text x="745" y="285" class="lt">invoke</text>
+  <path class="l" d="M865 185H936"/>
+  <path class="l" d="M1050 232V326"/><text x="1060" y="285" class="lt">fetch</text>
+  <path class="l" d="M660 422V475H545V496"/>
+  <path class="l" d="M735 422V496"/>
+  <path class="l" d="M1150 232V300H1185V462H500V496"/><text x="905" y="455" class="lt">writes fog cache</text>
+  <path class="l" d="M850 560H951"/>
+  <path class="l" d="M530 375L616 375" stroke-dasharray="5 5"/><text x="540" y="365" class="lt">same engine</text>
+</svg>
