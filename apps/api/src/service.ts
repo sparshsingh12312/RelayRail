@@ -244,12 +244,13 @@ export async function evaluateTrip(
   const view = buildView(bundle, now, fog);
   let sent = 0;
   for (const n of notifications) {
-    if (n.channels.includes('email')) {
+    const email = n.channels.includes('email');
+    if (email) {
       const { subject, body } = alertText(n.kind, view);
       await publishAlert(id, subject, body);
       sent++;
-      emitMetrics({ AlertsSent: 1 }, { Kind: n.kind }, { tripId: id });
     }
+    emitMetrics({ AlertsSent: 1 }, { Kind: n.kind }, { tripId: id, channels: n.channels });
   }
   emitMetrics(
     { Evaluations: 1 },
