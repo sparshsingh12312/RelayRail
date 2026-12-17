@@ -44,11 +44,9 @@ export function fakeAws() {
         return {};
       },
     );
-  ddb
-    .on(GetCommand)
-    .callsFake((input: { Key: Item }) => ({
-      Item: structuredClone(table.get(key(input.Key.PK, input.Key.SK))),
-    }));
+  ddb.on(GetCommand).callsFake((input: { Key: Item }) => ({
+    Item: structuredClone(table.get(key(input.Key.PK, input.Key.SK))),
+  }));
   ddb.on(DeleteCommand).callsFake((input: { Key: Item }) => {
     table.delete(key(input.Key.PK, input.Key.SK));
     return {};

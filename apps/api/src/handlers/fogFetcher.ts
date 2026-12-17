@@ -18,12 +18,14 @@ export function currentVisibility(loc: OpenMeteoLocation, now: number): number |
   return typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : null;
 }
 
-/** Runs every 30 minutes: one Open-Meteo call for all stations, cached in DynamoDB for 2 h. */
-export const handler = async (
-  _event?: unknown,
+/** Runs every 30 minutes (EventBridge Scheduler). Lambda passes (event, context): ignore both. */
+export const handler = async (): Promise<{ stations: number; withData: number }> => fetchFog();
+
+/** One Open-Meteo call for all stations, cached in DynamoDB for 2 h. */
+export async function fetchFog(
   fetchImpl: typeof fetch = fetch,
   now: number = Date.now(),
-): Promise<{ stations: number; withData: number }> => {
+): Promise<{ stations: number; withData: number }> {
   const url = new URL(OPEN_METEO);
   url.searchParams.set('latitude', stations.map((s) => s.lat).join(','));
   url.searchParams.set('longitude', stations.map((s) => s.lon).join(','));
@@ -42,4 +44,4 @@ export const handler = async (
   }
   console.log(JSON.stringify({ msg: 'fog fetched', stations: stations.length, withData }));
   return { stations: stations.length, withData };
-};
+}

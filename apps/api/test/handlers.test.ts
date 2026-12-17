@@ -2,7 +2,7 @@ import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handler as api } from '../src/handlers/api';
 import { handler as evaluator } from '../src/handlers/evaluator';
-import { currentVisibility, handler as fogFetcher } from '../src/handlers/fogFetcher';
+import { currentVisibility, fetchFog, handler as fogFetcher } from '../src/handlers/fogFetcher';
 import { HttpProvider, providerFromEnv, SimulatedProvider } from '../src/provider';
 import { fakeAws } from './fakes';
 
@@ -165,16 +165,21 @@ describe('fog fetcher', () => {
         ),
       );
     });
-    const r = await fogFetcher(undefined, fake as unknown as typeof fetch, now);
+    const r = await fetchFog(fake as unknown as typeof fetch, now);
     expect(r).toEqual({ stations: 12, withData: 12 });
     expect(aws.table.get('FOG#NDLS|LATEST')?.visibilityM).toBe(150);
   });
 
+  it('the Lambda entry point ignores the (event, context) arguments (regression)', async () => {
+    const fake = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify([])));
+    const call = fogFetcher as unknown as (e: unknown, c: unknown) => Promise<unknown>;
+    await expect(call({}, { functionName: 'x' })).resolves.toEqual({ stations: 12, withData: 0 });
+    fake.mockRestore();
+  });
+
   it('fails loudly on an HTTP error', async () => {
     const fake = vi.fn(async () => new Response('x', { status: 503 }));
-    await expect(fogFetcher(undefined, fake as unknown as typeof fetch, now)).rejects.toThrow(
-      /503/,
-    );
+    await expect(fetchFog(fake as unknown as typeof fetch, now)).rejects.toThrow(/503/);
   });
 });
 
