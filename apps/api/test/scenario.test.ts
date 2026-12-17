@@ -51,7 +51,7 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     expect(v.stalenessMin).toBeGreaterThanOrEqual(20);
     expect(aws.published.filter((p) => /AT RISK/.test(p.subject))).toHaveLength(0);
 
-    v = await svc.applySim(id, { action: 'silent', value: 0 }, deps);
+    await svc.applySim(id, { action: 'silent', value: 0 }, deps);
     v = await svc.applySim(id, { action: 'fog', value: true }, deps);
     for (let i = 0; i < 3 && v.level !== 'AT_RISK'; i++) {
       c.tick(5 * MIN);
@@ -66,7 +66,7 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     expect(atRisk?.tripId).toBe(id);
     expect(v.planB.recommended?.train).toBe('90203');
 
-    v = await svc.applySim(id, { action: 'clear' }, deps);
+    await svc.applySim(id, { action: 'clear' }, deps);
     c.tick(1 * MIN);
     v = await svc.evaluateTrip(id, deps, { force: true });
     steps.push(`clear ${v.level} ${v.percent}%`);
