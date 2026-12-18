@@ -16,7 +16,7 @@ Live status of the plan (PROMPT 2 §8). Deadline: **Sun 20 Dec 2026, 18:00 IST**
 - [x] Lighthouse mobile: home 100/100/100/100; dashboard perf 98, a11y 100, BP 100
 - [x] README, CREDITS, architecture diagram, WRITEUP draft, video script
 - [ ] First-time-user test (Sat), design changes from krishna's review, extras §2.2
-- [ ] Team names for WRITEUP
+- [x] Team name: CommitClub (in WRITEUP)
 
 ## Live endpoints
 - Web: https://main.d2wrkiyyy4mi4c.amplifyapp.com
