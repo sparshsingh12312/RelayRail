@@ -137,4 +137,4 @@ deleting the trip deletes the email and all trip data; everything expires automa
 
 ## Team
 
-_To confirm._
+**CommitClub**
