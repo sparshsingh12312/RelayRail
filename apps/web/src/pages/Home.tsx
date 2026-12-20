@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shell } from '../components/Chrome';
-import { shouldPlay } from '../components/Intro';
+import { INTRO_S, shouldPlay } from '../components/Intro';
 import { LineWeather } from '../components/LineWeather';
 import { GhostButton, PrimaryButton } from '../components/ui/buttons';
 import { HeroParallax, type ParallaxCard } from '../components/ui/hero-parallax';
@@ -51,7 +51,7 @@ const points = [
 export function Home() {
   const nav = useNavigate();
   const stations = useStations();
-  const [entranceDelay] = useState(() => (shouldPlay() ? 2.9 : 0.1));
+  const [entranceDelay] = useState(() => (shouldPlay() ? INTRO_S - 0.9 : 0.1));
   const [from, setFrom] = useState<string | null>(null);
   const [change, setChange] = useState<string | null>(null);
   const [train1, setTrain1] = useState<string | null>(null);
