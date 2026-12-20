@@ -51,6 +51,8 @@ export interface SimStateDto {
   /** Feed silent until this simulated time (epoch ms), or null. */
   silentUntil: number | null;
   fogOverride: boolean;
+  /** Simulated time fog was turned on (the train starts losing time from here). */
+  fogOnAt: number | null;
   slowTransfer: boolean;
 }
 
@@ -115,6 +117,8 @@ export interface TripViewDto {
   expectedArrival: number;
   expectedDeparture: number;
   transferNeedMin: number;
+  /** Median minutes between Leg 1 arriving and Leg 2 leaving. */
+  gapMedianMin: number;
   slackMedianMin: number;
   slackP10Min: number;
   slackP90Min: number;
