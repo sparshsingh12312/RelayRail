@@ -206,9 +206,9 @@ export function Intro() {
             transition={{ duration: REVEAL_AT - 0.2, times: [0, 0.3, 0.75, 1], ease: 'easeInOut' }}
           >
             <motion.p
-              className="text-[15px] font-semibold text-white/85 md:text-lg"
-              initial={{ letterSpacing: '0.9em', filter: 'blur(6px)' }}
-              animate={{ letterSpacing: '0.42em', filter: 'blur(0px)' }}
+              className="text-2xl font-bold tracking-tight text-white/90 md:text-3xl"
+              initial={{ letterSpacing: '0.35em', filter: 'blur(6px)' }}
+              animate={{ letterSpacing: '-0.01em', filter: 'blur(0px)' }}
               transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
             >
               RelayTrain
