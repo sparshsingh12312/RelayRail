@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from 'react';
 
 /**
  * Hero Parallax, adapted from Aceternity UI. Three rows of cards tilt in and slide sideways as the
- * page scrolls. Changes from the source: the header takes RelayTrain's own content as children,
+ * page scrolls. Changes from the source: the header takes RelayRail's own content as children,
  * cards are smaller on phones and show a caption on hover, and the header sits above the cards so
  * its buttons stay clickable.
  */

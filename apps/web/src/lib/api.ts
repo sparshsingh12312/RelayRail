@@ -29,7 +29,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
       headers: init?.body ? { 'content-type': 'application/json' } : undefined,
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', "Can't reach RelayTrain. Check your connection and retry.");
+    throw new ApiError(0, 'NETWORK', "Can't reach RelayRail. Check your connection and retry.");
   }
   if (res.status === 204) return undefined as T;
   const body = (await res.json().catch(() => ({}))) as {

@@ -1,4 +1,4 @@
-// Builds RelayTrain's all-India timetable from the DataMeet Indian Railways dataset (CC0):
+// Builds RelayRail's all-India timetable from the DataMeet Indian Railways dataset (CC0):
 // https://github.com/datameet/railways (stations.json and schedules.json, a 2016 snapshot).
 //
 // Usage, from packages/data:

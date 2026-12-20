@@ -11,7 +11,7 @@
     </style>
   </defs>
   <rect width="1200" height="640" fill="#0F172A"/>
-  <text x="40" y="52" fill="#E2E8F0" font-size="28" font-weight="800">RelayTrain architecture</text>
+  <text x="40" y="52" fill="#E2E8F0" font-size="28" font-weight="800">RelayRail architecture</text>
   <text x="40" y="80" class="s">Everything runs in one AWS Region: ap-southeast-2. Orange outline = AWS service.</text>
   <rect x="40" y="250" width="440" height="0"/>
   <rect x="955" y="520" width="215" height="80" rx="14" fill="none" stroke="#334155" stroke-dasharray="6 6"/>

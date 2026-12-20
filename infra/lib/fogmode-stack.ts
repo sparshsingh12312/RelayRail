@@ -27,7 +27,7 @@ export class FogModeStack extends Stack {
     const web = new amplify.CfnApp(this, 'WebApp', {
       name: 'fog-mode',
       platform: 'WEB',
-      description: 'RelayTrain web app (manual deploys via make deploy-web)',
+      description: 'RelayRail web app (manual deploys via make deploy-web)',
       customRules: [
         // Single-page app: send every non-file path to index.html.
         {
@@ -66,7 +66,7 @@ export class FogModeStack extends Stack {
     // ---------- SNS: one alerts topic; email subscriptions carry a tripId filter policy
     const topic = new sns.Topic(this, 'Alerts', {
       topicName: 'fogmode-alerts',
-      displayName: 'RelayTrain',
+      displayName: 'RelayRail',
     });
 
     // ---------- Lambda: api, evaluator, fogFetcher (Node 22, arm64, esbuild via NodejsFunction)
@@ -183,7 +183,7 @@ export class FogModeStack extends Stack {
     });
     new cw.Alarm(this, 'LambdaErrorsAlarm', {
       alarmName: 'fogmode-lambda-errors',
-      alarmDescription: 'Any RelayTrain Lambda function reported an error',
+      alarmDescription: 'Any RelayRail Lambda function reported an error',
       metric: errors,
       threshold: 1,
       evaluationPeriods: 1,
@@ -204,7 +204,7 @@ export class FogModeStack extends Stack {
         [
           new cw.TextWidget({
             markdown:
-              '# RelayTrain\nConnection-risk engine: evaluations, alerts sent and P(miss) per trip. Region ap-southeast-2.',
+              '# RelayRail\nConnection-risk engine: evaluations, alerts sent and P(miss) per trip. Region ap-southeast-2.',
             width: 24,
             height: 2,
           }),

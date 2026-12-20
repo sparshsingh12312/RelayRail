@@ -1,5 +1,5 @@
 /**
- * Every tunable constant of the RelayTrain risk engine lives here.
+ * Every tunable constant of the RelayRail risk engine lives here.
  * Units: minutes unless the name says otherwise. See README "Risk engine constants".
  */
 export interface EngineConfig {

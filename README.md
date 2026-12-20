@@ -1,20 +1,20 @@
-# RelayTrain — Know before you run.
+# RelayRail — Know before you run.
 
 **Honest connection-risk alerts for two-train journeys anywhere in India, built for the fog season.** Enter both trains;
-RelayTrain turns late, patchy delay reports into a plain chance of missing your change, alerts you once at
+RelayRail turns late, patchy delay reports into a plain chance of missing your change, alerts you once at
 the right moment, and hands you a concrete plan B.
 
 - **Live app:** https://main.d2wrkiyyy4mi4c.amplifyapp.com (tap _Try a demo trip_)
 - **Demo video:** _coming Sunday_
 - **Writeup for judges:** [WRITEUP.md](WRITEUP.md)
 
-<p align="center"><img src="docs/screenshots/04b-at-risk-top.png" width="300" alt="RelayTrain dashboard showing At risk"></p>
+<p align="center"><img src="docs/screenshots/04b-at-risk-top.png" width="300" alt="RelayRail dashboard showing At risk"></p>
 
 ## Why
 
 Every December and January, fog across the Indo-Gangetic plain makes trains run hours late. Delay
 updates arrive late, in jumps, or stop altogether. If you have a tight change at New Delhi or Lucknow,
-the question is simple: _should I run, or should I wait?_ RelayTrain answers it honestly, and says how sure
+the question is simple: _should I run, or should I wait?_ RelayRail answers it honestly, and says how sure
 it is.
 
 ## How it decides

@@ -1,4 +1,4 @@
-# RelayTrain — common tasks. Needs pnpm (corepack), Node 22, AWS CLI v2 with profile `fogmode`.
+# RelayRail — common tasks. Needs pnpm (corepack), Node 22, AWS CLI v2 with profile `fogmode`.
 SHELL := /bin/bash
 PROFILE ?= fogmode
 REGION  ?= ap-southeast-2

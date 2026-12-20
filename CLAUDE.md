@@ -1,4 +1,4 @@
-# RelayTrain (formerly FOG MODE) — notes for Claude sessions
+# RelayRail (formerly FOG MODE) — notes for Claude sessions
 
 **Know before you run.** Connection-risk alerts for two-train journeys in North India's fog season.
 Hackathon: Winter Hacks (WeMakeDevs × AWS Builder Center). Deadline Sun 20 Dec 2026 18:00 IST.
