@@ -1,6 +1,6 @@
 import type { TripViewDto } from '@fogmode/shared';
 import { Footprints } from 'lucide-react';
-import { hhmm, signedMin } from '../lib/format';
+import { hhmm, signedMin, waitLabel } from '../lib/format';
 
 interface Props {
   view: TripViewDto;
@@ -77,7 +77,7 @@ export function LegTimeline({ view, stationName }: Props) {
       >
         <Footprints size={16} aria-hidden="true" />
         <span className="tnum">
-          Change trains: you need ~{need} min, you'll have {gap > 0 ? `~${gap}` : 'no'} min
+          Change trains: you need ~{need} min, you'll have {gap > 0 ? `~${waitLabel(gap)}` : 'no time'}
         </span>
       </div>
       <div className="text-sm text-haze">

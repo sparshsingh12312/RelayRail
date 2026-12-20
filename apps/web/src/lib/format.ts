@@ -16,6 +16,13 @@ export function minutesLabel(min: number): string {
   return `${h} h ${m % 60} min ago`;
 }
 
+/** A wait: "45 min" under two hours, "9 h 44 min" beyond. */
+export function waitLabel(min: number): string {
+  const m = Math.round(min);
+  if (m < 120) return `${m} min`;
+  return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
+}
+
 export function signedMin(min: number): string {
   const m = Math.round(min);
   if (m === 0) return 'on time';
