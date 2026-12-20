@@ -1,8 +1,8 @@
 // Builds src/trains.ts from the DataMeet Indian Railways dataset (CC0):
 // https://github.com/datameet/railways (schedules.json).
 // Usage: node scripts/build-timetable.mjs /path/to/schedules.json > src/trains.ts
-// Keeps real trains that run between the corridor pairs Fog Mode covers, with only the stops at
-// Fog Mode's 12 stations. Prayagraj appears as its old code ALD in the dataset.
+// Keeps real trains that run between the corridor pairs RelayTrain covers, with only the stops at
+// RelayTrain's 12 stations. Prayagraj appears as its old code ALD in the dataset.
 import { readFileSync } from 'node:fs';
 
 const OURS = [
@@ -114,7 +114,7 @@ process.stdout.write(`import type { StopDto, TrainDto } from '@fogmode/shared';
 
 /**
  * Real Indian Railways trains, built by scripts/build-timetable.mjs from the DataMeet railways
- * dataset (CC0, https://github.com/datameet/railways). Only stops at Fog Mode's stations are kept.
+ * dataset (CC0, https://github.com/datameet/railways). Only stops at RelayTrain's stations are kept.
  * The dataset is a 2016 snapshot, so some times may have changed since. Times are IST; \`day\`
  * counts days after the first stop listed here.
  */

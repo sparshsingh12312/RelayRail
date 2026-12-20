@@ -1,4 +1,4 @@
-// Captures the Fog Mode screens used as cards in the home page's hero parallax.
+// Captures the RelayTrain screens used as cards in the home page's hero parallax.
 // Usage (from e2e/): BASE_URL=http://localhost:5173 node scripts/parallax-shots.mjs
 // Writes apps/web/public/parallax/01.jpg … 15.jpg. Creates one demo trip on the API it talks to.
 import { mkdirSync } from 'node:fs';

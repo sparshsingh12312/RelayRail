@@ -1,6 +1,6 @@
-# FOG MODE — Know before you run.
+# RelayTrain — Know before you run.
 
-**One line:** FOG MODE tells a fog-season rail commuter, honestly and early, whether they'll make their
+**One line:** RelayTrain tells a fog-season rail commuter, honestly and early, whether they'll make their
 change between two trains, and what to take if they won't.
 
 **The problem, in three lines**
@@ -45,7 +45,7 @@ is late, the updates go quiet, and a missed change means a cold platform at midn
 
 ## How we decide when to alert, with patchy data
 
-This is the hard part of the brief, and the core of FOG MODE (`packages/engine`, pure TypeScript).
+This is the hard part of the brief, and the core of RelayTrain (`packages/engine`, pure TypeScript).
 
 - **Staleness-aware uncertainty.** Leg 1's arrival is a right-skewed (shifted log-normal)
   distribution. Its mean is the schedule plus the last reported delay plus fog drift (delays grow in

@@ -6,5 +6,5 @@ const app = new App();
 // CDK resolves it from the `fogmode` profile at deploy time.
 new FogModeStack(app, 'FogMode', {
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'ap-southeast-2' },
-  description: 'FOG MODE: connection-risk alerts for two-train journeys in fog season',
+  description: 'RelayTrain: connection-risk alerts for two-train journeys in fog season',
 });

@@ -23,7 +23,7 @@ const card = (n: number, title: string, caption: string): ParallaxCard => ({
   fit: n === 11 || n === 14 ? 'screen' : 'panel',
 });
 
-/** Real Fog Mode screens, captured from the demo trip. */
+/** Real RelayTrain screens, captured from the demo trip. */
 const cards: ParallaxCard[] = [
   card(1, 'Safe', 'A 4% chance you miss it. Relax, you should make your change.'),
   card(2, 'Your two trains, live', 'Delays and your change time, side by side.'),
@@ -136,7 +136,7 @@ export function Home() {
             transition={{ duration: 0.8, delay: entranceDelay + 0.35, ease: [0.2, 0.7, 0.2, 1] }}
           >
             <p className="mt-6 max-w-[40ch] text-[17px] leading-relaxed text-haze md:text-xl">
-              Two trains home and the first one is late in the fog? FOG MODE tells you honestly if
+              Two trains home and the first one is late in the fog? RelayTrain tells you honestly if
               you'll make the change, and what to take if you won't.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

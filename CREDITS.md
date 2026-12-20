@@ -1,6 +1,6 @@
 # Credits
 
-FOG MODE was written from scratch during Winter Hacks (17–20 Dec 2026). Everything below is someone
+RelayTrain was written from scratch during Winter Hacks (17–20 Dec 2026). Everything below is someone
 else's work that we use under its license. Thank you.
 
 ## Data

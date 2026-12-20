@@ -95,7 +95,7 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     expect(v.level).toBe('MISSED');
     expect(v.percent).toBe(100);
     expect(aws.published.map((p) => p.subject)).toEqual([
-      'FOG MODE: Connection missed: here is your plan B',
+      'RelayTrain: Connection missed: here is your plan B',
     ]);
   });
 

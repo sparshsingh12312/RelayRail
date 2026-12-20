@@ -172,9 +172,9 @@ function alertText(kind: NotificationKind, view: TripViewDto): { subject: string
     kind === 'SAFE_AGAIN' ? 'Your connection looks fine again. No need to rush.' : planLine,
     `Last train update: ${Math.round(view.stalenessMin)} min ago.`,
     '',
-    'FOG MODE (sample timetable, simulated train feed). To stop alerts, use the unsubscribe link below or delete the trip in the app.',
+    'RelayTrain (real Indian Railways timetable, simulated delays). To stop alerts, use the unsubscribe link below or delete the trip in the app.',
   ];
-  return { subject: `FOG MODE: ${head[kind]}`, body: lines.join('\n') };
+  return { subject: `RelayTrain: ${head[kind]}`, body: lines.join('\n') };
 }
 
 export interface EvaluateOptions {

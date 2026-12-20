@@ -211,7 +211,7 @@ export function Intro() {
               animate={{ letterSpacing: '0.42em', filter: 'blur(0px)' }}
               transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              FOG MODE
+              RelayTrain
             </motion.p>
             <motion.p
               className="mt-2 text-[13px] text-white/50"

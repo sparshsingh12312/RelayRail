@@ -60,7 +60,7 @@ export function Shell({
             to="/"
             className="flex min-h-11 items-center gap-2 text-[17px] font-extrabold tracking-tight text-ink"
           >
-            <img src="/favicon.svg" alt="" className="size-7" /> FOG MODE
+            <img src="/favicon.svg" alt="" className="size-7" /> RelayTrain
           </Link>
           <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs text-haze">
             Simulated delays

@@ -2,7 +2,7 @@ import type { StopDto, TrainDto } from '@fogmode/shared';
 
 /**
  * Real Indian Railways trains, built by scripts/build-timetable.mjs from the DataMeet railways
- * dataset (CC0, https://github.com/datameet/railways). Only stops at Fog Mode's stations are kept.
+ * dataset (CC0, https://github.com/datameet/railways). Only stops at RelayTrain's stations are kept.
  * The dataset is a 2016 snapshot, so some times may have changed since. Times are IST; `day`
  * counts days after the first stop listed here.
  */

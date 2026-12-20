@@ -3,7 +3,7 @@ import { CloudFog } from 'lucide-react';
 import { conditionText, useWeather, visibilityLabel } from '../lib/weather';
 import { RouteMap } from './RouteMap';
 
-/** A live board of visibility at every station Fog Mode covers, foggiest first. */
+/** A live board of visibility at every station RelayTrain covers, foggiest first. */
 export function LineWeather({ stations }: { stations: StationDto[] }) {
   const weather = useWeather(stations);
   if (weather.isError || stations.length === 0) return null;

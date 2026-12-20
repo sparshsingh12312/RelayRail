@@ -2,7 +2,7 @@
   "name": "fog-mode",
   "private": true,
   "version": "0.1.0",
-  "description": "FOG MODE: know before you run. Connection-risk alerts for two-train journeys in fog season.",
+  "description": "RelayTrain: know before you run. Connection-risk alerts for two-train journeys in fog season.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.29.0",

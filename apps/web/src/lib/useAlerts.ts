@@ -41,7 +41,7 @@ export function useAlerts(timeline: TimelineDto | undefined, view: TripViewDto |
           Notification.permission === 'granted' &&
           document.visibilityState !== 'visible'
         ) {
-          new Notification(`FOG MODE: ${c.title}`, {
+          new Notification(`RelayTrain: ${c.title}`, {
             body,
             icon: '/favicon.svg',
             tag: `fogmode-${kind}`,
