@@ -7,8 +7,6 @@ import { chromium } from '@playwright/test';
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
 const out = new URL('../../apps/web/public/parallax/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
-const RATIO = 480 / 384;
-const PAD = 28;
 
 const browser = await chromium.launch(
   process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {},
@@ -19,30 +17,26 @@ const ctx = await browser.newContext({
   reducedMotion: 'reduce',
 });
 const page = await ctx.newPage();
+// Hide alert toasts so they don't land on top of the panels being captured.
+await ctx.addInitScript(() => {
+  addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '.fixed.top-3{display:none!important}';
+    document.head.append(st);
+  });
+});
 
 const file = (n) => `${out}${String(n).padStart(2, '0')}.jpg`;
 const jpeg = { type: 'jpeg', quality: 78 };
 
-/** Screenshot an element framed in a card-shaped box, with some page around it. */
+/** Screenshot one UI panel on its own; the card shows it whole on a plain background. */
 async function shot(n, locator) {
   await locator.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  const b = await locator.boundingBox();
-  if (!b) throw new Error(`card ${n}: element not visible`);
-  let w = b.width + PAD * 2;
-  let h = b.height + PAD * 2;
-  if (w / h < RATIO) w = h * RATIO;
-  else h = w / RATIO;
-  const vp = page.viewportSize();
-  const x = Math.max(0, Math.min(b.x + b.width / 2 - w / 2, vp.width - w));
-  const y = Math.max(0, b.y + b.height / 2 - h / 2);
-  await page.screenshot({ ...jpeg, path: file(n), clip: { x, y, width: w, height: h } });
+  await locator.screenshot({ ...jpeg, path: file(n) });
   console.log('card', n);
 }
-const section = (name) =>
-  page
-    .getByRole('heading', { name })
-    .locator('xpath=ancestor::*[self::section or contains(@class,"rounded")][1]');
+const section = (name) => page.getByRole('heading', { name }).locator('xpath=ancestor::section[1]');
 const gaugePanel = () => page.getByTestId('dashboard').locator(':scope > div').first();
 const level = () => page.getByTestId('dashboard').getAttribute('data-level');
 const press = async (name, wait = 1000) => {
@@ -92,16 +86,18 @@ await shot(13, section(/Plan B/));
 await shot(15, section(/ at New Delhi$/));
 await shot(9, section('How it decides'));
 console.log('final level', await level());
+const tripUrl = page.url();
 
-// Phone: the home page as it looks on a narrow screen.
+// Phone: the trip screen as it looks on a phone.
 const phone = await browser.newContext({
-  viewport: { width: 600, height: 480 },
+  viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
   reducedMotion: 'reduce',
 });
 const p2 = await phone.newPage();
-await p2.goto(base);
-await p2.waitForTimeout(800);
+await p2.goto(tripUrl);
+await p2.getByTestId('dashboard').waitFor();
+await p2.waitForTimeout(1500);
 await p2.screenshot({ ...jpeg, path: file(11) });
 console.log('card 11');
 await browser.close();

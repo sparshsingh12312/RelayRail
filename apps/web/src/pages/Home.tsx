@@ -19,6 +19,7 @@ const card = (n: number, title: string, caption: string): ParallaxCard => ({
   caption,
   link: '#setup',
   thumbnail: `/parallax/${String(n).padStart(2, '0')}.jpg`,
+  fit: n === 11 || n === 14 ? 'screen' : 'panel',
 });
 
 /** Real Fog Mode screens, captured from the demo trip. */
@@ -117,8 +118,8 @@ export function Home() {
 
   return (
     <Shell wide>
-      {/* Clips the tilted cards: the parallax's preserve-3d stops its own overflow clipping. */}
-      <div className="overflow-hidden">
+      {/* Clips the tilted cards (preserve-3d stops the parallax clipping itself) and lets the last row sink into the page. */}
+      <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]">
         <HeroParallax products={cards}>
           <motion.h1
             initial={{ opacity: 0, filter: 'blur(14px)', y: 12 }}

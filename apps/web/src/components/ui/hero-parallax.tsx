@@ -7,7 +7,14 @@ import { useRef, type ReactNode } from 'react';
  * cards are smaller on phones and show a caption on hover, and the header sits above the cards so
  * its buttons stay clickable.
  */
-export type ParallaxCard = { title: string; caption: string; link: string; thumbnail: string };
+export type ParallaxCard = {
+  title: string;
+  caption: string;
+  link: string;
+  thumbnail: string;
+  /** 'screen' fills the card from the top left; 'panel' shows a UI panel whole, centred. */
+  fit?: 'screen' | 'panel';
+};
 
 export const HeroParallax = ({
   products,
@@ -41,7 +48,10 @@ export const HeroParallax = ({
       className="relative flex h-[300vh] flex-col self-auto overflow-hidden py-40 antialiased [perspective:1000px] [transform-style:preserve-3d]"
     >
       <Header>{children}</Header>
-      <motion.div style={{ rotateX, rotateZ, translateY, opacity }}>
+      <motion.div
+        style={{ rotateX, rotateZ, translateY, opacity }}
+        className="[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+      >
         <motion.div className="mb-10 flex flex-row-reverse space-x-10 space-x-reverse md:mb-20 md:space-x-20">
           {firstRow.map((product) => (
             <ProductCard product={product} translate={translateX} key={product.title} />
@@ -82,7 +92,7 @@ export const ProductCard = ({
       style={{ x: translate }}
       whileHover={{ y: -20 }}
       key={product.title}
-      className="group/product relative h-60 w-[19rem] shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/10 md:h-96 md:w-[30rem]"
+      className="group/product relative h-60 w-[19rem] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-b from-[#1c2738] to-[#131c2b] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10 md:h-96 md:w-[30rem]"
     >
       <a href={product.link} className="block group-hover/product:shadow-2xl">
         <img
@@ -90,11 +100,15 @@ export const ProductCard = ({
           height="600"
           width="600"
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-left-top"
+          className={
+            product.fit === 'panel'
+              ? 'absolute inset-0 h-full w-full object-contain p-5 md:p-7'
+              : 'absolute inset-0 h-full w-full object-cover object-left-top'
+          }
           alt={product.title}
         />
       </a>
-      <div className="pointer-events-none absolute inset-0 h-full w-full bg-black opacity-0 transition-opacity duration-300 group-hover/product:opacity-80" />
+      <div className="pointer-events-none absolute inset-0 h-full w-full bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 transition-opacity duration-300 group-hover/product:opacity-100" />
       <div className="pointer-events-none absolute right-4 bottom-4 left-4 translate-y-2 opacity-0 transition duration-300 group-hover/product:translate-y-0 group-hover/product:opacity-100">
         <h2 className="text-lg font-semibold text-white">{product.title}</h2>
         <p className="mt-1 text-sm leading-snug text-white/75">{product.caption}</p>
