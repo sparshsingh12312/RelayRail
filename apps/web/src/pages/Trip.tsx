@@ -11,6 +11,7 @@ import { Gauge } from '../components/Gauge';
 import { LegTimeline } from '../components/LegTimeline';
 import { PlanBCard } from '../components/PlanBCard';
 import { SimPanel } from '../components/SimPanel';
+import { WeatherCard } from '../components/WeatherCard';
 import { api, ApiError } from '../lib/api';
 import { levelAdvice } from '../lib/format';
 import { useAlerts } from '../lib/useAlerts';
@@ -186,6 +187,14 @@ export function Trip() {
   }
 
   const v = trip.data;
+  const routeStations = [
+    { code: v.trip.leg1.from, role: 'Start' },
+    { code: v.trip.leg1.to, role: 'Change' },
+    { code: v.trip.leg2.to, role: 'Destination' },
+  ].flatMap(({ code, role }) => {
+    const station = stations.data?.find((s) => s.code === code);
+    return station ? [{ station, role }] : [];
+  });
   const busy = sim.isPending || evaluate.isPending;
   const simErr = (sim.error ?? evaluate.error) as ApiError | null;
   return (
@@ -204,6 +213,9 @@ export function Trip() {
         <div className="space-y-5">
           <LegTimeline view={v} stationName={stations.name} />
           <FogCard fog={v.fog} stationName={stations.name(v.trip.leg1.to)} />
+          {routeStations.length === 3 && (
+            <WeatherCard stations={routeStations} changeCode={v.trip.leg1.to} />
+          )}
           {v.level === 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
           <EmailBox view={v} />
           {v.trip.demo && (

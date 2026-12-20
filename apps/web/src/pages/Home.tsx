@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shell } from '../components/Chrome';
 import { shouldPlay } from '../components/Intro';
+import { LineWeather } from '../components/LineWeather';
 import { GhostButton, PrimaryButton } from '../components/ui/buttons';
 import { HeroParallax, type ParallaxCard } from '../components/ui/hero-parallax';
 import { Picker } from '../components/Picker';
@@ -189,6 +190,7 @@ export function Home() {
               </li>
             ))}
           </ul>
+          <LineWeather stations={stations.data ?? []} />
         </div>
         <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-sm sm:p-8">
           <form onSubmit={submit} className="space-y-4" aria-labelledby="setup-h">
