@@ -56,7 +56,7 @@ test('a 30-minute delay is a missed connection with plan B', async ({ page }) =>
   await startDemo(page);
   await page.getByRole('button', { name: '+30 min delay' }).click();
   await expect(page.getByTestId('risk-word')).toHaveText('Missed');
-  await expect(page.getByTestId('planb')).toContainText('Haryana Link');
+  await expect(page.getByTestId('planb')).toContainText('Jammu Rajdhani');
 });
 
 test('set up my own trip with the searchable pickers', async ({ page }) => {
@@ -69,12 +69,12 @@ test('set up my own trip with the searchable pickers', async ({ page }) => {
   };
   await pick('pick-from', 'kanpur', /Kanpur Central/);
   await pick('pick-change', 'luck', /Lucknow/);
-  await pick('pick-train1', '90303', /90303/);
+  await pick('pick-train1', '11109', /11109/);
   await pick('pick-to', 'gor', /Gorakhpur/);
-  await pick('pick-train2', 'purv', /Purvanchal/);
+  await pick('pick-train2', 'awadh', /Awadh Assam/);
   await page.getByRole('button', { name: 'Watch my connection' }).click();
   await expect(page.getByTestId('dashboard')).toBeVisible();
-  await expect(page.getByText('Kanpur Lucknow MEMU')).toBeVisible();
+  await expect(page.getByText('Jhansi-Lucknow Intercity Express')).toBeVisible();
   await expect(page.getByTestId('sim-panel')).toHaveCount(0);
 });
 

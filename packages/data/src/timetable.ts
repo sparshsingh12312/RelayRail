@@ -94,8 +94,8 @@ export function laterServices(from: string, to: string, after: number, exclude: 
 
 /** The "Try a demo trip" journey: Ghaziabad → New Delhi → Panipat with a 15-minute change. */
 export const DEMO_TRIP = {
-  leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-  leg2: { train: '90201', to: 'PNP' },
+  leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+  leg2: { train: '12005', to: 'PNP' },
   /** Simulated clock starts 45 minutes before Leg 1 is due into New Delhi. */
   minutesBeforeArrival: 45,
 } as const;

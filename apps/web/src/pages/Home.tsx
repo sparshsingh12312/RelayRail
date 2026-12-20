@@ -77,8 +77,8 @@ export function Home() {
   });
   const startDemo = () =>
     create.mutate({
-      leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-      leg2: { train: '90201', to: 'PNP' },
+      leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+      leg2: { train: '12005', to: 'PNP' },
       demo: true,
       ...(email ? { email } : {}),
     });

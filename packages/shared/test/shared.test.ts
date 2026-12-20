@@ -37,8 +37,8 @@ describe('IST time helpers', () => {
 describe('schemas', () => {
   it('accepts a valid trip and defaults modifiers', () => {
     const r = createTripSchema.parse({
-      leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-      leg2: { train: '90201', to: 'PNP' },
+      leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+      leg2: { train: '12005', to: 'PNP' },
     });
     expect(r.modifiers).toEqual({});
     expect(r.demo).toBe(false);
@@ -46,8 +46,8 @@ describe('schemas', () => {
 
   it('rejects bad emails and unknown keys', () => {
     const base = {
-      leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-      leg2: { train: '90201', to: 'PNP' },
+      leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+      leg2: { train: '12005', to: 'PNP' },
     };
     expect(createTripSchema.safeParse({ ...base, email: 'nope' }).success).toBe(false);
     expect(createTripSchema.safeParse({ ...base, extra: 1 }).success).toBe(false);

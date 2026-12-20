@@ -10,6 +10,7 @@ import { Freshness } from '../components/Freshness';
 import { Gauge } from '../components/Gauge';
 import { LegTimeline } from '../components/LegTimeline';
 import { PlanBCard } from '../components/PlanBCard';
+import { RouteMap } from '../components/RouteMap';
 import { SimPanel } from '../components/SimPanel';
 import { WeatherCard } from '../components/WeatherCard';
 import { api, ApiError } from '../lib/api';
@@ -214,7 +215,10 @@ export function Trip() {
           <LegTimeline view={v} stationName={stations.name} />
           <FogCard fog={v.fog} stationName={stations.name(v.trip.leg1.to)} />
           {routeStations.length === 3 && (
-            <WeatherCard stations={routeStations} changeCode={v.trip.leg1.to} />
+            <>
+              <RouteMap stops={routeStations} route highlight={v.trip.leg1.to} className="h-80" />
+              <WeatherCard stations={routeStations} changeCode={v.trip.leg1.to} />
+            </>
           )}
           {v.level === 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
           <EmailBox view={v} />

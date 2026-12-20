@@ -86,7 +86,7 @@ Set `AWS_PROFILE` / `PROFILE` if yours isn't `fogmode`.
 - India has **no official public real-time train-status API**, and we do not scrape NTES/IRCTC. Train
   status comes from a `SimulatedProvider`; a documented `HttpProvider` stub shows where a licensed feed
   plugs in (`apps/api/src/provider.ts`).
-- The **timetable is sample data** with invented trains; the UI says so.
+- The **timetable is real** Indian Railways data from DataMeet (CC0, a 2016 snapshot, so some times may have changed); train running status is simulated because there is no public live feed.
 - Fog is **real** (Open-Meteo visibility), except when the demo turns on simulated fog.
 
 ## Privacy

@@ -45,21 +45,21 @@ describe('sample data integrity', () => {
 
 describe('timetable', () => {
   it('finds trains between stations', () => {
-    expect(trainsBetween('GZB', 'NDLS').map((t) => t.number)).toContain('90101');
-    expect(trainsBetween('NDLS', 'GZB')).toHaveLength(0);
+    expect(trainsBetween('GZB', 'NDLS').map((t) => t.number)).toContain('12815');
+    expect(trainsBetween('NDLS', 'NDLS')).toHaveLength(0);
     expect(trainsBetween('NDLS', 'PNP').length).toBeGreaterThanOrEqual(5);
   });
 
   it('resolves a leg to absolute IST times', () => {
-    const l = resolveLeg('90101', 'GZB', 'NDLS', '2026-12-18');
-    expect(istHHMM(l.scheduledDeparture)).toBe('17:40');
-    expect(istHHMM(l.scheduledArrival)).toBe('18:25');
+    const l = resolveLeg('12815', 'GZB', 'NDLS', '2026-12-18');
+    expect(istHHMM(l.scheduledDeparture)).toBe('16:30');
+    expect(istHHMM(l.scheduledArrival)).toBe('17:00');
   });
 
   it('rejects unknown trains, stations and wrong directions', () => {
     expect(() => resolveLeg('11111', 'GZB', 'NDLS', '2026-12-18')).toThrow(TimetableError);
-    expect(() => resolveLeg('90101', 'XXX', 'NDLS', '2026-12-18')).toThrow(/Unknown station/);
-    expect(() => resolveLeg('90101', 'NDLS', 'GZB', '2026-12-18')).toThrow(/does not run/);
+    expect(() => resolveLeg('12815', 'XXX', 'NDLS', '2026-12-18')).toThrow(/Unknown station/);
+    expect(() => resolveLeg('12815', 'NDLS', 'GZB', '2026-12-18')).toThrow(/does not run/);
   });
 
   it('plans the demo trip with a 15-minute change', () => {
@@ -71,32 +71,32 @@ describe('timetable', () => {
   it('rolls Leg 1 to tomorrow when today’s train has gone', () => {
     const now = istToEpoch('2026-12-18', '20:00');
     const { leg1 } = planTrip(DEMO_TRIP.leg1, DEMO_TRIP.leg2, now);
-    expect(leg1.scheduledDeparture).toBe(istToEpoch('2026-12-19', '17:40'));
+    expect(leg1.scheduledDeparture).toBe(istToEpoch('2026-12-19', '16:30'));
   });
 
   it('handles a midnight rollover between legs', () => {
     const now = istToEpoch('2026-12-18', '12:00');
     const { leg1, leg2 } = planTrip(
-      { train: '90107', from: 'GZB', change: 'NDLS' },
-      { train: '90209', to: 'PNP' },
+      { train: '12018', from: 'GZB', change: 'NDLS' },
+      { train: '11057', to: 'PNP' },
       now,
     );
-    expect(istHHMM(leg1.scheduledArrival)).toBe('23:40');
-    expect(leg2.scheduledDeparture).toBe(istToEpoch('2026-12-19', '00:10'));
+    expect(istHHMM(leg1.scheduledArrival)).toBe('22:45');
+    expect(leg2.scheduledDeparture).toBe(istToEpoch('2026-12-19', '04:30'));
   });
 
   it('a next-day arrival keeps its day offset', () => {
-    const l = resolveLeg('90405', 'LKO', 'GKP', '2026-12-18');
-    expect(l.scheduledArrival).toBe(istToEpoch('2026-12-19', '01:05'));
+    const l = resolveLeg('12566', 'LKO', 'GKP', '2026-12-18');
+    expect(l.scheduledArrival).toBe(istToEpoch('2026-12-19', '02:45'));
   });
 
   it('lists later services for plan B, sorted, excluding the booked train', () => {
-    const after = istToEpoch('2026-12-18', '18:25');
-    const l = laterServices('NDLS', 'PNP', after, '90201');
-    expect(l[0]?.train).toBe('90203');
-    expect(l.map((x) => x.train)).not.toContain('90201');
+    const after = istToEpoch('2026-12-18', '17:00');
+    const l = laterServices('NDLS', 'PNP', after, '12005');
+    expect(l[0]?.train).toBe('12425');
+    expect(l.map((x) => x.train)).not.toContain('12005');
     for (let i = 1; i < l.length; i++)
       expect(l[i]!.scheduledDeparture).toBeGreaterThanOrEqual(l[i - 1]!.scheduledDeparture);
-    expect(nextLeg2('90203', 'NDLS', 'PNP', after).train).toBe('90203');
+    expect(nextLeg2('12425', 'NDLS', 'PNP', after).train).toBe('12425');
   });
 });

@@ -1,6 +1,7 @@
 import type { StationDto } from '@fogmode/shared';
 import { CloudFog } from 'lucide-react';
 import { conditionText, useWeather, visibilityLabel } from '../lib/weather';
+import { RouteMap } from './RouteMap';
 
 /** A live board of visibility at every station Fog Mode covers, foggiest first. */
 export function LineWeather({ stations }: { stations: StationDto[] }) {
@@ -15,6 +16,7 @@ export function LineWeather({ stations }: { stations: StationDto[] }) {
         </h3>
         <span className="text-xs text-haze">Live from Open-Meteo</span>
       </div>
+      <RouteMap stops={stations.map((station) => ({ station }))} className="mt-3 h-64" />
       {weather.isPending ? (
         <div className="skeleton mt-3 h-40" aria-busy="true" aria-label="Loading weather" />
       ) : (

@@ -1,8 +1,10 @@
 import type { StopDto, TrainDto } from '@fogmode/shared';
 
 /**
- * SAMPLE TIMETABLE. Illustrative only: train numbers and names are invented and do not describe real
- * Indian Railways services. Times are IST; `day` counts days after the train's first departure.
+ * Real Indian Railways trains, built by scripts/build-timetable.mjs from the DataMeet railways
+ * dataset (CC0, https://github.com/datameet/railways). Only stops at Fog Mode's stations are kept.
+ * The dataset is a 2016 snapshot, so some times may have changed since. Times are IST; `day`
+ * counts days after the first stop listed here.
  */
 type Row = [station: string, arr: string | null, dep: string | null, day?: number];
 const t = (number: string, name: string, rows: Row[]): TrainDto => ({
@@ -12,102 +14,1128 @@ const t = (number: string, name: string, rows: Row[]): TrainDto => ({
 });
 
 export const trains: TrainDto[] = [
-  // Into New Delhi (Leg 1 options)
-  t('90101', 'Mistline Express', [
-    ['ALJN', null, '16:30'],
-    ['GZB', '17:38', '17:40'],
-    ['NDLS', '18:25', null],
+  t('11015', 'Kushinagar Express', [
+    ['CNB', null, '00:20'],
+    ['LKO', '01:45', '01:55'],
+    ['GKP', '07:25', null],
   ]),
-  t('90103', 'Doab Intercity', [
-    ['AGC', null, '15:00'],
-    ['MTJ', '15:48', '15:50'],
-    ['NDLS', '18:10', null],
+  t('11057', 'Dadar Amritsar Express', [
+    ['AGC', null, '00:18'],
+    ['MTJ', '01:15', '01:25'],
+    ['NDLS', '04:10', '04:30'],
+    ['PNP', '07:00', '07:02'],
+    ['UMB', '09:25', null],
   ]),
-  t('90105', 'Hindon Shuttle', [
-    ['GZB', null, '18:50'],
-    ['NDLS', '19:30', null],
+  t('11077', 'Jhelum Express', [
+    ['AGC', null, '17:10'],
+    ['MTJ', '18:04', '18:07'],
+    ['NDLS', '20:45', '21:05'],
+    ['PNP', '23:02', '23:04'],
+    ['UMB', '01:20', null, 1],
   ]),
-  t('90107', 'Night Owl Express', [
-    ['ALJN', null, '21:40'],
-    ['GZB', '22:53', '22:55'],
-    ['NDLS', '23:40', null],
+  t('11109', 'Jhansi-Lucknow Intercity Express', [
+    ['CNB', null, '10:01'],
+    ['LKO', '12:00', null],
   ]),
-  t('90109', 'Yamuna Fog Express', [
-    ['AGC', null, '16:45'],
-    ['MTJ', '17:28', '17:30'],
-    ['NDLS', '19:20', null],
+  t('11124', 'Gwalior Barauni Mail', [
+    ['CNB', null, '17:58'],
+    ['LKO', '20:10', '20:25'],
+    ['GKP', '02:15', null, 1],
   ]),
-  t('90111', 'Ghaziabad Commuter', [
+  t('11449', 'Jabalpur - Shri Mata Vaishno Devi Katra Express', [
+    ['AGC', null, '18:35'],
+    ['MTJ', '20:05', '20:10'],
+    ['NDLS', '23:25', null],
+  ]),
+  t('12001', 'Bhopal-New Delhi Shatabdi Express', [
+    ['AGC', null, '20:30'],
+    ['MTJ', '21:03', '21:04'],
+    ['NDLS', '22:30', null],
+  ]),
+  t('12003', 'Lucknow-New Delhi Swarn Shatabdi Express', [
+    ['LKO', null, '15:35'],
+    ['CNB', '16:45', '16:50'],
+    ['ALJN', '19:57', '19:59'],
+    ['GZB', '21:25', '21:27'],
+    ['NDLS', '22:05', null],
+  ]),
+  t('12004', 'Newdelh-Lucknowi Swarn Shatabdi Express', [
+    ['NDLS', null, '06:15'],
+    ['GZB', '06:44', '06:46'],
+    ['ALJN', '07:50', '07:52'],
+    ['CNB', '11:20', '11:25'],
+    ['LKO', '12:30', null],
+  ]),
+  t('12005', 'New Delhi-Kalka Shatabdi', [
+    ['NDLS', null, '17:15'],
+    ['PNP', '18:21', '18:21'],
+    ['UMB', '20:00', null],
+  ]),
+  t('12011', 'Kalka Shatabdi Express', [
+    ['NDLS', null, '07:40'],
+    ['PNP', '08:54', '08:56'],
+    ['UMB', '10:28', null],
+  ]),
+  t('12013', 'New Delhi-Amritsar Shatabdi Express', [
+    ['NDLS', null, '16:30'],
+    ['PNP', '17:39', '17:39'],
+    ['UMB', '19:03', null],
+  ]),
+  t('12018', 'Dehradun-New Delhi Shatabdi', [
+    ['GZB', null, '22:05'],
+    ['NDLS', '22:45', null],
+  ]),
+  t('12029', 'New Delhi-Amritsar Swarna Shatabdi Express', [
+    ['NDLS', null, '07:20'],
+    ['PNP', '08:31', '08:31'],
+    ['UMB', '09:55', null],
+  ]),
+  t('12031', 'Amritsar Shatabdi Express', [
+    ['NDLS', null, '07:20'],
+    ['PNP', '08:31', '08:31'],
+    ['UMB', '09:55', null],
+  ]),
+  t('12033', 'Kanpur Shatabdi', [
+    ['CNB', null, '06:00'],
+    ['ALJN', '09:15', '09:15'],
+    ['GZB', '10:18', '10:20'],
+    ['NDLS', '11:10', null],
+  ]),
+  t('12056', 'Dehradun Jan Shatabdi Express', [
+    ['GZB', null, '10:20'],
+    ['NDLS', '11:15', null],
+  ]),
+  t('12057', 'New Delhi-Una Janshatabdi', [
+    ['NDLS', null, '14:35'],
+    ['PNP', '16:00', '16:02'],
+    ['UMB', '17:45', null],
+  ]),
+  t('12137', 'Punjab Mail', [
+    ['AGC', null, '17:55'],
+    ['MTJ', '18:47', '18:50'],
+    ['NDLS', '21:15', null],
+  ]),
+  t('12143', 'LTT Sultanpur Superfast Weekly Express', [
+    ['CNB', null, '15:45'],
+    ['LKO', '17:25', null],
+  ]),
+  t('12173', 'Udyog Nagri Express', [
+    ['CNB', null, '13:35'],
+    ['LKO', '14:55', null],
+  ]),
+  t('12183', 'Bhopal Partapgarh Express', [
+    ['CNB', null, '04:05'],
+    ['LKO', '05:45', null],
+  ]),
+  t('12192', 'Jabalpur-New Delhi Superfast Express', [
+    ['AGC', null, '07:35'],
+    ['MTJ', '08:30', '08:35'],
+    ['NDLS', '11:40', null],
+  ]),
+  t('12193', 'Bhopal Partapgarh Express', [
+    ['CNB', null, '04:05'],
+    ['LKO', '05:25', null],
+  ]),
+  t('12203', 'Saharsa Amritsar Garib Rath', [
+    ['GKP', null, '00:40'],
+    ['LKO', '06:00', '06:10'],
+    ['GZB', '13:20', '13:20'],
+    ['NDLS', '13:45', '14:00'],
+    ['PNP', '15:13', '15:13'],
+    ['UMB', '16:40', null],
+  ]),
+  t('12204', 'Amritsar Saharsa Garib Rath', [
+    ['UMB', null, '08:25'],
+    ['PNP', '09:54', '09:54'],
+    ['NDLS', '11:05', '11:15'],
+    ['GZB', '11:39', '11:39'],
+    ['LKO', '18:40', '18:50'],
+    ['GKP', '00:20', null, 1],
+  ]),
+  t('12206', 'Dehradun-New Delhi AC Express', [
+    ['GZB', null, '04:30'],
+    ['NDLS', '05:05', null],
+  ]),
+  t('12209', 'Kanpur-Kathgodam Garib Rath', [
+    ['CNB', null, '06:15'],
+    ['LKO', '08:05', null],
+  ]),
+  t('12212', 'Anand Vihar T.- Muzaffarpur Garib Rath', [
+    ['GZB', null, '21:24'],
+    ['LKO', '05:20', '05:55', 1],
+    ['GKP', '11:25', null, 1],
+  ]),
+  t('12217', 'Kochuveli - Chandigarh Kerala Sampark Kranti Express', [
+    ['MTJ', null, '08:31'],
+    ['NDLS', '11:05', '11:30'],
+    ['PNP', '13:01', '13:01'],
+    ['UMB', '14:50', null],
+  ]),
+  t('12229', 'Lucknow Mail', [
+    ['LKO', null, '22:10'],
+    ['GZB', '06:03', '06:05', 1],
+    ['NDLS', '06:50', null, 1],
+  ]),
+  t('12233', 'Lucknow New Delhi AC Express', [
+    ['LKO', null, '23:30'],
+    ['GZB', '06:44', '06:46', 1],
+    ['NDLS', '07:30', null, 1],
+  ]),
+  t('12235', 'Dibrugarh - New Delhi Rajdhani Express', [
+    ['BSB', null, '01:40'],
+    ['LKO', '06:00', '06:10'],
+    ['GZB', '13:20', '13:20'],
+    ['NDLS', '13:45', null],
+  ]),
+  t('12237', 'Varanasi-Jammu Tawi SF Express', [
+    ['BSB', null, '12:50'],
+    ['LKO', '18:05', '18:15'],
+    ['UMB', '04:10', null, 1],
+  ]),
+  t('12259', 'Sealdah-New Delhi AC Duronto Express', [
+    ['PRYJ', null, '04:00'],
+    ['CNB', '06:12', '06:12'],
+    ['ALJN', '09:43', '09:43'],
+    ['GZB', '10:55', '10:55'],
+    ['NDLS', '11:00', null],
+  ]),
+  t('12271', 'Lucknow-New Delhi AC Duronto Express', [
+    ['LKO', null, '23:30'],
+    ['GZB', '07:09', '07:09', 1],
+    ['NDLS', '07:30', null, 1],
+  ]),
+  t('12273', 'Howrah-New Delhi Duronto Express', [
+    ['PRYJ', null, '22:44'],
+    ['CNB', '01:03', '01:03', 1],
+    ['ALJN', '04:45', '04:45', 1],
+    ['GZB', '06:01', '06:01', 1],
+    ['NDLS', '06:05', null, 1],
+  ]),
+  t('12275', 'Allahabad-New Delhi Duronto Express', [
+    ['PRYJ', null, '22:40'],
+    ['CNB', '00:56', '00:56', 1],
+    ['ALJN', '04:34', '04:34', 1],
+    ['GZB', '05:48', '05:48', 1],
+    ['NDLS', '06:05', null, 1],
+  ]),
+  t('12281', 'Bhubaneswar-New Delhi Duronto', [
+    ['PRYJ', null, '22:11'],
+    ['CNB', '00:40', '00:40', 1],
+    ['ALJN', '04:39', '04:39', 1],
+    ['GZB', '06:00', '06:00', 1],
+    ['NDLS', '06:05', null, 1],
+  ]),
+  t('12301', 'Howrah-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '02:45'],
+    ['CNB', '04:45', '04:53'],
+    ['ALJN', '08:28', '08:28'],
+    ['GZB', '09:42', '09:42'],
+    ['NDLS', '09:55', null],
+  ]),
+  t('12303', 'Poorva Express', [
+    ['PRYJ', null, '22:05'],
+    ['CNB', '00:27', '00:32', 1],
+    ['ALJN', '04:34', '04:39', 1],
+    ['GZB', '06:50', '06:50', 1],
+    ['NDLS', '07:20', null, 1],
+  ]),
+  t('12305', 'Howrah-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '02:45'],
+    ['CNB', '04:45', '04:53'],
+    ['ALJN', '08:28', '08:28'],
+    ['GZB', '09:42', '09:42'],
+    ['NDLS', '09:55', null],
+  ]),
+  t('12309', 'Rajendra Nagar-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '00:28'],
+    ['CNB', '02:30', '02:35'],
+    ['ALJN', '06:06', '06:06'],
+    ['GZB', '07:19', '07:19'],
+    ['NDLS', '07:35', null],
+  ]),
+  t('12313', 'Kol Sealdah - New Delhi Rajdhani Express', [
+    ['PRYJ', null, '03:02'],
+    ['CNB', '05:10', '05:18'],
+    ['ALJN', '08:53', '08:53'],
+    ['GZB', '10:07', '10:07'],
+    ['NDLS', '10:20', null],
+  ]),
+  t('12317', 'Kolkata Sealdah - Amritsar Akal Takht Express', [
+    ['BSB', null, '20:40'],
+    ['LKO', '02:10', '02:25', 1],
+    ['UMB', '12:15', null, 1],
+  ]),
+  t('12323', 'Howrah-New Delhi SF Express', [
+    ['PRYJ', null, '07:40'],
+    ['CNB', '10:10', '10:20'],
+    ['ALJN', '15:05', '15:05'],
+    ['GZB', '16:42', '16:42'],
+    ['NDLS', '17:00', null],
+  ]),
+  t('12325', 'Kolkata Chitpur - Nangal Dam Gurumukhi Express', [
+    ['BSB', null, '20:40'],
+    ['LKO', '02:10', '02:25', 1],
+    ['UMB', '12:15', null, 1],
+  ]),
+  t('12327', 'Upasana Express', [
+    ['BSB', null, '01:55'],
+    ['LKO', '07:15', null],
+  ]),
+  t('12331', 'Himgiri Express', [
+    ['BSB', null, '14:46'],
+    ['LKO', '19:30', '19:40'],
+    ['UMB', '05:35', null, 1],
+  ]),
+  t('12349', 'Bhagalpur-New Delhi Weekly SF Express', [
+    ['PRYJ', null, '04:20'],
+    ['CNB', '06:45', '06:50'],
+    ['ALJN', '11:11', '11:11'],
+    ['GZB', '12:40', '12:40'],
+    ['NDLS', '13:00', null],
+  ]),
+  t('12355', 'Archana Express', [
+    ['BSB', null, '11:35'],
+    ['LKO', '17:30', '17:40'],
+    ['UMB', '03:15', null, 1],
+  ]),
+  t('12357', 'Kolkata Chitpur - Amritsar Durgiana SF Express', [
+    ['BSB', null, '21:40'],
+    ['LKO', '02:30', '02:40', 1],
+    ['UMB', '12:15', null, 1],
+  ]),
+  t('12369', 'Kumbh Express', [
+    ['BSB', null, '01:55'],
+    ['LKO', '07:15', null],
+  ]),
+  t('12381', 'Poorva Express', [
+    ['BSB', null, '18:46'],
+    ['PRYJ', '21:55', '22:05'],
+    ['CNB', '00:27', '00:32', 1],
+    ['ALJN', '04:34', '04:39', 1],
+    ['GZB', '06:50', '06:50', 1],
+    ['NDLS', '07:20', null, 1],
+  ]),
+  t('12391', 'Shramjeevi Express', [
+    ['BSB', null, '15:11'],
+    ['LKO', '20:25', '20:35'],
+    ['GZB', '04:20', '04:22', 1],
+    ['NDLS', '05:10', null, 1],
+  ]),
+  t('12393', 'Sampoorna Kranti Express', [
+    ['PRYJ', null, '23:22'],
+    ['CNB', '02:14', '02:14', 1],
+    ['ALJN', '06:48', '06:48', 1],
+    ['GZB', '08:22', '08:22', 1],
+    ['NDLS', '08:35', null, 1],
+  ]),
+  t('12397', 'Mahabodhi Express', [
+    ['PRYJ', null, '20:10'],
+    ['CNB', '22:35', '22:43'],
+    ['ALJN', '02:20', '02:22', 1],
+    ['GZB', '04:30', '04:30', 1],
+    ['NDLS', '05:00', null, 1],
+  ]),
+  t('12401', 'Magadh Express', [
+    ['PRYJ', null, '00:45'],
+    ['CNB', '03:20', '03:25'],
+    ['ALJN', '09:25', '09:30'],
+    ['GZB', '11:20', '11:20'],
+    ['NDLS', '11:45', null],
+  ]),
+  t('12417', 'Prayagraj Express', [
+    ['PRYJ', null, '21:30'],
+    ['CNB', '00:05', '00:15', 1],
+    ['ALJN', '04:20', '04:23', 1],
+    ['GZB', '06:08', '06:13', 1],
+    ['NDLS', '06:55', null, 1],
+  ]),
+  t('12419', 'Gomti Express', [
+    ['LKO', null, '05:25'],
+    ['CNB', '06:55', '07:00'],
+    ['ALJN', '11:17', '11:20'],
+    ['GZB', '13:17', '13:20'],
+    ['NDLS', '14:00', null],
+  ]),
+  t('12420', 'Gomti Express', [
+    ['NDLS', null, '12:40'],
+    ['GZB', '13:15', '13:17'],
+    ['ALJN', '14:47', '14:50'],
+    ['CNB', '19:45', '19:55'],
+    ['LKO', '21:25', null],
+  ]),
+  t('12423', 'Dibrugarh Town - New Delhi Rajdhani Express', [
+    ['PRYJ', null, '02:55'],
+    ['CNB', '05:00', '05:08'],
+    ['ALJN', '08:41', '08:41'],
+    ['GZB', '09:54', '09:54'],
+    ['NDLS', '10:10', null],
+  ]),
+  t('12425', 'Jammu Rajdhani Express', [
+    ['NDLS', null, '20:40'],
+    ['PNP', '21:52', '21:52'],
+    ['UMB', '23:20', null],
+  ]),
+  t('12435', 'Dibrugarh Town - New Delhi Rajdhani Express', [
+    ['BSB', null, '01:40'],
+    ['LKO', '06:00', '06:10'],
+    ['GZB', '13:21', '13:21'],
+    ['NDLS', '13:45', null],
+  ]),
+  t('12439', 'Ranchi - New Delhi Rajdhani Express', [
+    ['PRYJ', null, '03:40'],
+    ['CNB', '05:45', '05:50'],
+    ['ALJN', '09:24', '09:24'],
+    ['GZB', '10:37', '10:37'],
+    ['NDLS', '10:50', null],
+  ]),
+  t('12441', 'Bilaspur-New Delhi Rajdhani Express', [
+    ['AGC', null, '08:18'],
+    ['MTJ', '08:59', '08:59'],
+    ['NDLS', '10:45', null],
+  ]),
+  t('12445', 'Uttar Sampark Kranti Express', [
+    ['NDLS', null, '20:50'],
+    ['PNP', '22:11', '22:13'],
+    ['UMB', '23:53', null],
+  ]),
+  t('12451', 'Shram Shakti Express', [
+    ['CNB', null, '23:45'],
+    ['ALJN', '04:26', '04:26', 1],
+    ['GZB', '06:02', '06:02', 1],
+    ['NDLS', '06:20', null, 1],
+  ]),
+  t('12453', 'Ranchi-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '03:40'],
+    ['CNB', '05:45', '05:50'],
+    ['ALJN', '09:24', '09:24'],
+    ['GZB', '10:37', '10:37'],
+    ['NDLS', '10:50', null],
+  ]),
+  t('12459', 'New Delhi-Amritsar SF Intercity', [
+    ['NDLS', null, '13:35'],
+    ['PNP', '15:03', '15:05'],
+    ['UMB', '17:10', null],
+  ]),
+  t('12471', 'Mumbai Bandra (T.) - Jammu Tawi SF Swaraj Express', [
+    ['MTJ', null, '02:05'],
+    ['NDLS', '04:30', '04:50'],
+    ['PNP', '06:11', '06:13'],
+    ['UMB', '07:55', null],
+  ]),
+  t('12473', 'Sarvodaya SF Express', [
+    ['MTJ', null, '02:05'],
+    ['NDLS', '04:30', '04:50'],
+    ['PNP', '06:11', '06:13'],
+    ['UMB', '07:55', null],
+  ]),
+  t('12475', 'Hapa - Jammu Tawi Sarvodaya SF Express', [
+    ['MTJ', null, '02:05'],
+    ['NDLS', '04:30', '04:50'],
+    ['PNP', '06:11', '06:13'],
+    ['UMB', '07:55', null],
+  ]),
+  t('12477', 'Jamnagar - Jammu Tawi SF Sindhu Express', [
+    ['MTJ', null, '02:05'],
+    ['NDLS', '04:30', '04:50'],
+    ['PNP', '06:11', '06:13'],
+    ['UMB', '07:55', null],
+  ]),
+  t('12483', 'Kochuveli - Amritsar SF Express', [
+    ['MTJ', null, '08:31'],
+    ['NDLS', '11:05', '11:30'],
+    ['PNP', '13:01', '13:01'],
+    ['UMB', '14:50', null],
+  ]),
+  t('12485', 'H S Nanded - Shri Ganganagar Express', [
+    ['AGC', null, '22:10'],
+    ['MTJ', '23:02', '23:02'],
+    ['NDLS', '01:15', null, 1],
+  ]),
+  t('12497', 'Shan-E-Punjab Express', [
+    ['NDLS', null, '06:40'],
+    ['PNP', '08:06', '08:08'],
+    ['UMB', '10:15', null],
+  ]),
+  t('12501', 'Guwahati - New Delhi Poorvottar Sampark Kranti Express', [
+    ['PRYJ', null, '04:20'],
+    ['CNB', '06:45', '06:50'],
+    ['ALJN', '11:13', '11:13'],
+    ['GZB', '12:44', '12:44'],
+    ['NDLS', '13:00', null],
+  ]),
+  t('12523', 'New Jalpaiguri-New Delhi Superfast Express', [
+    ['GKP', null, '22:05'],
+    ['LKO', '03:20', '03:30', 1],
+    ['GZB', '11:23', '11:25', 1],
+    ['NDLS', '12:10', null, 1],
+  ]),
+  t('12524', 'New Delhi New Jalpaiguri Superfast Express', [
+    ['NDLS', null, '15:10'],
+    ['GZB', '15:53', '15:55'],
+    ['LKO', '23:35', '23:45'],
+    ['GKP', '04:45', null, 1],
+  ]),
+  t('12539', 'Yesvantpur - Lucknow SF Express', [
+    ['PRYJ', null, '02:35'],
+    ['LKO', '08:50', null],
+  ]),
+  t('12553', 'Vaishali SF Express', [
+    ['GKP', null, '17:05'],
+    ['CNB', '23:55', '23:59'],
+    ['ALJN', '03:52', '03:57', 1],
+    ['GZB', '05:48', '05:50', 1],
+    ['NDLS', '06:30', null, 1],
+  ]),
+  t('12555', 'Gorakhdham Express', [
+    ['GKP', null, '16:35'],
+    ['LKO', '21:40', '21:50'],
+    ['CNB', '23:23', '23:28'],
+    ['ALJN', '03:56', '03:56', 1],
+    ['GZB', '05:28', '05:28', 1],
+    ['NDLS', '05:45', null, 1],
+  ]),
+  t('12556', 'Gorakhdham Express', [
+    ['NDLS', null, '20:25'],
+    ['GZB', '20:49', '20:49'],
+    ['ALJN', '22:28', '22:28'],
+    ['CNB', '03:10', '03:15', 1],
+    ['LKO', '04:45', '05:00', 1],
+    ['GKP', '10:00', null, 1],
+  ]),
+  t('12558', 'Sapt Kranti SF Express', [
+    ['GZB', null, '15:04'],
+    ['LKO', '22:40', '22:55'],
+    ['GKP', '03:50', null, 1],
+  ]),
+  t('12559', 'Shiv Ganga Express', [
+    ['BSB', null, '19:15'],
+    ['PRYJ', '22:05', '22:30'],
+    ['CNB', '01:10', '01:15', 1],
+    ['ALJN', '05:49', '05:49', 1],
+    ['GZB', '07:23', '07:23', 1],
+    ['NDLS', '07:40', null, 1],
+  ]),
+  t('12561', 'Swatantrata Sainani Express', [
+    ['BSB', null, '00:40'],
+    ['PRYJ', '03:25', '03:50'],
+    ['CNB', '06:27', '06:32'],
+    ['ALJN', '10:00', '10:02'],
+    ['GZB', '11:50', '11:52'],
+    ['NDLS', '12:30', null],
+  ]),
+  t('12565', 'Bihar Sampark Kranti Express', [
+    ['GKP', null, '16:00'],
+    ['LKO', '20:55', '21:20'],
+    ['CNB', '22:48', '22:58'],
+    ['ALJN', '03:34', '03:34', 1],
+    ['GZB', '05:08', '05:08', 1],
+    ['NDLS', '05:30', null, 1],
+  ]),
+  t('12566', 'Bihar Sampark Kranti Express', [
+    ['NDLS', null, '14:30'],
+    ['GZB', '14:50', '14:50'],
+    ['ALJN', '16:14', '16:14'],
+    ['CNB', '20:15', '20:20'],
+    ['LKO', '21:50', '22:05'],
+    ['GKP', '02:45', null, 1],
+  ]),
+  t('12588', 'Amarnath Express', [
+    ['UMB', null, '05:20'],
+    ['LKO', '15:15', '15:30'],
+    ['GKP', '20:50', null],
+  ]),
+  t('12615', 'Grand Trunk (Gt) Express', [
+    ['AGC', null, '02:50'],
+    ['MTJ', '03:45', '03:50'],
+    ['NDLS', '06:20', null],
+  ]),
+  t('12621', 'Tamil Nadu Express', [
+    ['AGC', null, '03:53'],
+    ['MTJ', '04:41', '04:41'],
+    ['NDLS', '07:00', null],
+  ]),
+  t('12625', 'Kerala Express', [
+    ['AGC', null, '10:28'],
+    ['MTJ', '11:20', '11:23'],
+    ['NDLS', '13:40', null],
+  ]),
+  t('12627', 'Karnataka Express', [
+    ['AGC', null, '06:45'],
+    ['MTJ', '07:35', '07:37'],
+    ['NDLS', '10:35', null],
+  ]),
+  t('12715', 'Sachkhand SF Express', [
+    ['AGC', null, '08:38'],
+    ['MTJ', '09:30', '09:33'],
+    ['NDLS', '12:10', '12:30'],
+    ['PNP', '13:51', '13:53'],
+    ['UMB', '15:40', null],
+  ]),
+  t('12723', 'Andhra Pradesh Express', [
+    ['AGC', null, '05:28'],
+    ['MTJ', '06:18', '06:20'],
+    ['NDLS', '09:05', null],
+  ]),
+  t('12801', 'Purushottam SF Express', [
+    ['PRYJ', null, '19:45'],
+    ['CNB', '22:10', '22:15'],
+    ['ALJN', '02:38', '02:38', 1],
+    ['GZB', '04:03', '04:05', 1],
+    ['NDLS', '04:50', null, 1],
+  ]),
+  t('12815', 'Puri New Delhi Superfast Express', [
+    ['PRYJ', null, '07:40'],
+    ['CNB', '10:10', '10:20'],
+    ['ALJN', '14:15', '14:20'],
+    ['GZB', '16:30', '16:30'],
+    ['NDLS', '17:00', null],
+  ]),
+  t('12819', 'Orissa Sampark Kranti Express', [
+    ['PRYJ', null, '10:40'],
+    ['CNB', '13:40', '13:55'],
+    ['ALJN', '18:47', '18:47'],
+    ['GZB', '20:28', '20:28'],
+    ['NDLS', '20:50', null],
+  ]),
+  t('12825', 'Jharkhand Sampark Kranti Express', [
+    ['PRYJ', null, '11:04'],
+    ['CNB', '13:40', '13:55'],
+    ['ALJN', '18:50', '18:50'],
+    ['GZB', '20:32', '20:32'],
+    ['NDLS', '20:50', null],
+  ]),
+  t('12875', 'Puri - New Delhi Neelanchal SF Express', [
+    ['BSB', null, '07:38'],
+    ['LKO', '13:15', '13:45'],
+    ['CNB', '15:20', '15:25'],
+    ['ALJN', '19:16', '19:18'],
+    ['GZB', '20:57', '20:59'],
+    ['NDLS', '21:40', null],
+  ]),
+  t('12876', 'New Delhi - Puri Neelanchal SF Express', [
+    ['NDLS', null, '06:30'],
+    ['GZB', '06:51', '06:51'],
+    ['ALJN', '08:20', '08:23'],
+    ['CNB', '12:30', '12:40'],
+    ['LKO', '14:05', '14:30'],
+    ['BSB', '20:00', null],
+  ]),
+  t('12877', 'Ranchi-New Delhi Garib Rath', [
+    ['PRYJ', null, '03:44'],
+    ['CNB', '05:45', '05:50'],
+    ['ALJN', '09:24', '09:24'],
+    ['GZB', '10:37', '10:37'],
+    ['NDLS', '10:50', null],
+  ]),
+  t('12919', 'Malwa Express', [
+    ['AGC', null, '01:25'],
+    ['MTJ', '02:15', '02:18'],
+    ['NDLS', '05:00', '05:20'],
+    ['PNP', '06:48', '06:50'],
+    ['UMB', '08:45', null],
+  ]),
+  t('12925', 'Paschim Express', [
+    ['MTJ', null, '07:50'],
+    ['NDLS', '10:40', '11:15'],
+    ['PNP', '12:47', '12:49'],
+    ['UMB', '14:40', null],
+  ]),
+  t('12951', 'Mumbai Central-New Delhi Rajdhani Express', [
+    ['MTJ', null, '07:02'],
+    ['NDLS', '08:30', null],
+  ]),
+  t('13005', 'Howrah-Amritsar Mail', [
+    ['BSB', null, '09:27'],
+    ['LKO', '15:20', '15:30'],
+    ['UMB', '02:55', null, 1],
+  ]),
+  t('13007', 'Udyan Abha Toofan Express', [
+    ['PRYJ', null, '05:15'],
+    ['CNB', '08:25', '08:40'],
+    ['AGC', '15:00', '15:30'],
+    ['MTJ', '16:30', '16:40'],
+    ['NDLS', '19:40', null],
+  ]),
+  t('13009', 'Doon Express', [
+    ['BSB', null, '10:35'],
+    ['LKO', '18:15', null],
+  ]),
+  t('13020', 'Bagh Express', [
+    ['LKO', null, '05:55'],
+    ['GKP', '12:20', null],
+  ]),
+  t('13049', 'Howrah-Amritsar Express', [
+    ['BSB', null, '08:45'],
+    ['LKO', '15:35', '15:45'],
+    ['UMB', '04:30', null, 1],
+  ]),
+  t('13151', 'Kolkata Chitpur-Jammutawi Express', [
+    ['BSB', null, '02:50'],
+    ['LKO', '10:25', '10:40'],
+    ['UMB', '23:00', null],
+  ]),
+  t('13237', 'Patna Mathura Express', [
+    ['BSB', null, '16:40'],
+    ['LKO', '23:30', '23:55'],
+    ['CNB', '01:20', '01:32', 1],
+    ['AGC', '05:45', '06:15', 1],
+    ['MTJ', '07:20', null, 1],
+  ]),
+  t('13238', 'Mathura Patna Express', [
+    ['MTJ', null, '22:00'],
+    ['AGC', '23:05', '23:30'],
+    ['CNB', '04:20', '04:30', 1],
+    ['LKO', '05:55', '06:20', 1],
+    ['BSB', '12:25', null, 1],
+  ]),
+  t('13239', 'Patna Mathura Express', [
+    ['BSB', null, '16:45'],
+    ['LKO', '23:30', '23:55'],
+    ['CNB', '01:20', '01:32', 1],
+    ['AGC', '05:45', '06:15', 1],
+    ['MTJ', '07:20', null, 1],
+  ]),
+  t('13240', 'Mathura Patna Express', [
+    ['MTJ', null, '22:00'],
+    ['AGC', '23:05', '23:30'],
+    ['CNB', '04:20', '04:30', 1],
+    ['LKO', '05:55', '06:20', 1],
+    ['BSB', '11:55', null, 1],
+  ]),
+  t('13307', 'Ganga Sutlej Express', [
+    ['BSB', null, '05:30'],
+    ['LKO', '14:40', '14:55'],
+    ['UMB', '03:50', null, 1],
+  ]),
+  t('13413', 'Farakka Express', [
+    ['BSB', null, '11:20'],
+    ['LKO', '19:00', '19:25'],
+    ['CNB', '21:05', '21:15'],
+    ['ALJN', '01:50', '01:55', 1],
+    ['GZB', '03:40', null, 1],
+  ]),
+  t('13414', 'Farakka Express', [
+    ['GZB', null, '22:28'],
+    ['ALJN', '23:50', '23:55'],
+    ['CNB', '05:30', '05:45', 1],
+    ['LKO', '07:15', '07:40', 1],
+    ['BSB', '15:00', null, 1],
+  ]),
+  t('13483', 'Farakka Express', [
+    ['BSB', null, '11:20'],
+    ['LKO', '19:00', '19:25'],
+    ['CNB', '21:05', '21:15'],
+    ['ALJN', '01:50', '01:55', 1],
+    ['GZB', '03:40', null, 1],
+  ]),
+  t('13484', 'Farakka Express', [
+    ['GZB', null, '22:28'],
+    ['ALJN', '23:50', '23:55'],
+    ['CNB', '05:30', '05:45', 1],
+    ['LKO', '07:15', '07:40', 1],
+    ['BSB', '15:00', null, 1],
+  ]),
+  t('14003', 'New Farakka-New Delhi Express', [
+    ['BSB', null, '23:58'],
+    ['LKO', '05:35', '05:50', 1],
+    ['GZB', '13:40', '13:42', 1],
+    ['NDLS', '14:25', null, 1],
+  ]),
+  t('14007', 'Muzaffarpur-Old Delhi Sadbhavna Express', [
+    ['BSB', null, '11:45'],
+    ['LKO', '18:40', '18:50'],
+    ['GZB', '04:00', null, 1],
+  ]),
+  t('14015', 'Sadbhavna Express', [
+    ['BSB', null, '11:45'],
+    ['LKO', '18:40', '18:50'],
+    ['GZB', '04:00', null, 1],
+  ]),
+  t('14017', 'Sadbhavna Express', [
+    ['BSB', null, '11:45'],
+    ['LKO', '18:40', '18:50'],
+    ['GZB', '04:00', null, 1],
+  ]),
+  t('14115', 'Haridwar Express', [
+    ['PRYJ', null, '23:35'],
+    ['LKO', '05:05', null, 1],
+  ]),
+  t('14124', 'Kanpur Pratapgarh Intercity Express', [
+    ['CNB', null, '17:35'],
+    ['LKO', '19:00', null],
+  ]),
+  t('14203', 'Varanasi Lucknow Intercity Express', [
+    ['BSB', null, '16:20'],
+    ['LKO', '22:10', null],
+  ]),
+  t('14209', 'Vindhyachal-Lucknow Intercity', [
+    ['PRYJ', null, '15:20'],
+    ['LKO', '19:40', null],
+  ]),
+  t('14211', 'Agra-New Delhi Intercity Express', [
+    ['AGC', null, '06:00'],
+    ['MTJ', '07:00', '07:02'],
+    ['NDLS', '10:20', null],
+  ]),
+  t('14215', 'Ganga Gomti Express', [
+    ['PRYJ', null, '06:00'],
+    ['LKO', '10:10', null],
+  ]),
+  t('14227', 'Varuna Express', [
+    ['BSB', null, '04:55'],
+    ['LKO', '09:50', null],
+  ]),
+  t('14235', 'Varanasi Bareilly Express', [
+    ['BSB', null, '23:45'],
+    ['LKO', '07:00', null, 1],
+  ]),
+  t('14257', 'Kashi Vishwanath Express', [
+    ['BSB', null, '13:45'],
+    ['LKO', '20:40', '20:50'],
+    ['GZB', '05:26', '05:30', 1],
+    ['NDLS', '06:10', null, 1],
+  ]),
+  t('14265', 'Varanasi Dehradun Janata Express', [
+    ['BSB', null, '08:30'],
+    ['LKO', '16:35', null],
+  ]),
+  t('14315', 'Bareilly-New Delhi Intercity', [
+    ['GZB', null, '09:20'],
+    ['NDLS', '10:05', null],
+  ]),
+  t('14369', 'Tribeni Express', [
+    ['PRYJ', null, '03:05'],
+    ['LKO', '08:30', null],
+  ]),
+  t('14511', 'Allahabad-Saharanpur Nauchandi Express', [
+    ['PRYJ', null, '17:40'],
+    ['LKO', '22:55', null],
+  ]),
+  t('14523', 'Harihar Express', [
+    ['BSB', null, '15:30'],
+    ['LKO', '21:05', '21:15'],
+    ['UMB', '07:55', null, 1],
+  ]),
+  t('14674', 'Shaheed Express', [
+    ['UMB', null, '17:10'],
+    ['PNP', '18:49', '18:51'],
+    ['GZB', '22:05', '22:07'],
+    ['LKO', '06:10', '06:40', 1],
+    ['GKP', '11:55', null, 1],
+  ]),
+  t('14681', 'New Delhi-Jalandhar Express', [
+    ['NDLS', null, '14:50'],
+    ['GZB', '15:25', '15:27'],
+    ['UMB', '19:55', null],
+  ]),
+  t('14682', 'Jalandhar Ndls Express', [
+    ['UMB', null, '07:45'],
+    ['GZB', '11:58', '12:00'],
+    ['NDLS', '12:50', null],
+  ]),
+  t('14853', 'Marudhar Express', [
+    ['BSB', null, '17:20'],
+    ['LKO', '00:05', '00:30', 1],
+    ['CNB', '01:55', null, 1],
+  ]),
+  t('14854', 'Marudhar Express', [
+    ['CNB', null, '01:25'],
+    ['LKO', '02:50', '03:40'],
+    ['BSB', '10:30', null],
+  ]),
+  t('14863', 'Marudhar Express', [
+    ['BSB', null, '18:15'],
+    ['LKO', '00:05', '00:30', 1],
+    ['CNB', '01:55', null, 1],
+  ]),
+  t('14864', 'Marudhar Express', [
+    ['CNB', null, '01:25'],
+    ['LKO', '02:50', '03:15'],
+    ['BSB', '08:35', null],
+  ]),
+  t('14865', 'Marudhar Express', [
+    ['BSB', null, '17:45'],
+    ['LKO', '00:05', '00:30', 1],
+    ['CNB', '01:55', null, 1],
+  ]),
+  t('14866', 'Marudhar Express', [
+    ['CNB', null, '01:25'],
+    ['LKO', '02:50', '03:15'],
+    ['BSB', '09:30', null],
+  ]),
+  t('15002', 'Rapti Ganga Express', [
+    ['LKO', null, '02:15'],
+    ['GKP', '08:05', null],
+  ]),
+  t('15006', 'Rapti Ganga Express', [
+    ['LKO', null, '02:15'],
+    ['GKP', '08:05', null],
+  ]),
+  t('15046', 'Okha-Gorakhpur Express', [
+    ['AGC', null, '07:10'],
+    ['CNB', '11:50', '12:05'],
+    ['LKO', '13:35', '14:05'],
+    ['GKP', '20:20', null],
+  ]),
+  t('15098', 'Jammu-Barauni Amarnath Express', [
+    ['UMB', null, '05:20'],
+    ['LKO', '15:15', '15:30'],
+    ['GKP', '20:50', null],
+  ]),
+  t('15270', 'Ahmedabad - Muzaffarpur Jan Sadharan Express', [
+    ['CNB', null, '13:50'],
+    ['LKO', '15:10', '15:20'],
+    ['GKP', '20:50', null],
+  ]),
+  t('15280', 'Poorabiya Express', [
     ['GZB', null, '17:50'],
-    ['NDLS', '18:30', null],
+    ['LKO', '02:05', '02:15', 1],
+    ['GKP', '08:05', null, 1],
   ]),
-  // Out of New Delhi towards Panipat / Ambala (Leg 2 options)
-  t('90201', 'Fogbelt Passenger', [
-    ['NDLS', null, '18:40'],
-    ['PNP', '20:05', '20:07'],
-    ['UMB', '21:30', null],
-  ]),
-  t('90203', 'Haryana Link', [
-    ['NDLS', null, '19:15'],
-    ['PNP', '20:40', null],
-  ]),
-  t('90205', 'Grand Trunk Mail', [
-    ['NDLS', null, '19:42'],
-    ['PNP', '21:00', '21:02'],
-    ['UMB', '22:20', null],
-  ]),
-  t('90207', 'Panipat MEMU', [
-    ['NDLS', null, '20:30'],
-    ['PNP', '22:10', null],
-  ]),
-  t('90209', 'Midnight Express', [
-    ['NDLS', null, '00:10'],
-    ['PNP', '01:40', '01:42'],
-    ['UMB', '03:05', null],
-  ]),
-  t('90213', 'Ambala Superfast', [
-    ['NDLS', null, '21:15'],
-    ['PNP', '22:30', '22:32'],
-    ['UMB', '23:45', null],
-  ]),
-  // Into Lucknow (Leg 1 options)
-  t('90301', 'Ganga Fog Express', [
-    ['PRYJ', null, '13:00'],
-    ['CNB', '16:28', '16:30'],
-    ['LKO', '18:00', null],
-  ]),
-  t('90303', 'Kanpur Lucknow MEMU', [
-    ['CNB', null, '17:10'],
-    ['LKO', '18:45', null],
-  ]),
-  t('90305', 'Kashi Link', [
-    ['BSB', null, '14:00'],
-    ['LKO', '19:20', null],
-  ]),
-  t('90307', 'Awadh Evening Mail', [
-    ['CNB', null, '19:30'],
-    ['LKO', '21:00', null],
-  ]),
-  // Out of Lucknow towards Gorakhpur (Leg 2 options)
-  t('90401', 'Saryu Night Express', [
-    ['LKO', null, '18:20'],
-    ['GKP', '23:00', null],
-  ]),
-  t('90403', 'Purvanchal Link', [
-    ['LKO', null, '19:05'],
+  t('15610', 'Awadh Assam Express', [
+    ['GZB', null, '08:50'],
+    ['LKO', '17:45', '18:10'],
     ['GKP', '23:40', null],
   ]),
-  t('90405', 'Rapti Mail', [
-    ['LKO', null, '20:15'],
-    ['GKP', '01:05', null, 1],
+  t('15635', 'Okha - Guwahati Express', [
+    ['CNB', null, '19:30'],
+    ['LKO', '20:50', '21:15'],
+    ['BSB', '04:55', null, 1],
   ]),
-  t('90407', 'Gorakh Dham Sample', [
-    ['LKO', null, '22:30'],
-    ['GKP', '03:20', null, 1],
+  t('15636', 'Guwahati - Okha Dwarka Express', [
+    ['BSB', null, '10:15'],
+    ['LKO', '17:10', '17:35'],
+    ['CNB', '19:20', null],
   ]),
-  t('90409', 'Gomti Night', [
-    ['LKO', null, '21:20'],
-    ['GKP', '02:00', null, 1],
+  t('15652', 'Jammu Tawi - Guwahati Lohit Express', [
+    ['UMB', null, '05:20'],
+    ['LKO', '15:15', '15:30'],
+    ['GKP', '20:50', null],
+  ]),
+  t('15654', 'Jammu Tawi - Guwahati Amarnath Express', [
+    ['UMB', null, '05:20'],
+    ['LKO', '15:15', '15:30'],
+    ['GKP', '20:50', null],
+  ]),
+  t('15667', 'Gandhidham - Kamakhya Express', [
+    ['CNB', null, '19:30'],
+    ['LKO', '20:50', '21:15'],
+    ['BSB', '04:55', null, 1],
+  ]),
+  t('15668', 'Kamakhya - Gandhidham Express', [
+    ['BSB', null, '10:15'],
+    ['LKO', '17:10', '17:35'],
+    ['CNB', '19:20', null],
+  ]),
+  t('15708', 'Amrapali Express', [
+    ['UMB', null, '12:03'],
+    ['PNP', '13:32', '13:34'],
+    ['GZB', '15:46', '15:46'],
+    ['ALJN', '17:11', '17:16'],
+    ['CNB', '22:45', '23:00'],
+    ['LKO', '00:25', '00:50', 1],
+    ['GKP', '05:50', null, 1],
+  ]),
+  t('15904', 'Chandigarh-Dibrugarh Weekly Express', [
+    ['UMB', null, '00:13'],
+    ['LKO', '11:15', '11:30'],
+    ['GKP', '18:05', null],
+  ]),
+  t('15933', 'Dibrugarh-Amritsar Weekly Express', [
+    ['BSB', null, '23:00'],
+    ['LKO', '06:00', '06:10', 1],
+    ['UMB', '16:30', null, 1],
+  ]),
+  t('16031', 'Andaman Express', [
+    ['AGC', null, '18:35'],
+    ['MTJ', '20:05', '20:10'],
+    ['NDLS', '23:25', null],
+  ]),
+  t('16093', 'Chennai Lucknow Express', [
+    ['CNB', null, '19:15'],
+    ['LKO', '20:35', null],
+  ]),
+  t('16317', 'Himsagar Express', [
+    ['AGC', null, '17:30'],
+    ['MTJ', '18:19', '18:19'],
+    ['NDLS', '21:40', null],
+  ]),
+  t('16687', 'Navyug Express', [
+    ['AGC', null, '17:30'],
+    ['MTJ', '18:19', '18:19'],
+    ['NDLS', '21:40', null],
+  ]),
+  t('16787', 'Tirunelveli - Katra Express', [
+    ['AGC', null, '17:30'],
+    ['MTJ', '18:19', '18:19'],
+    ['NDLS', '21:40', null],
+  ]),
+  t('18103', 'Jallianwalabagh Express', [
+    ['BSB', null, '08:15'],
+    ['LKO', '15:05', '15:15'],
+    ['UMB', '01:10', null, 1],
+  ]),
+  t('18507', 'Visakhapatnam - Amritsar Hirakud Express', [
+    ['AGC', null, '11:30'],
+    ['MTJ', '12:17', '12:20'],
+    ['NDLS', '14:45', '15:15'],
+    ['PNP', '16:43', '16:45'],
+    ['UMB', '18:35', null],
+  ]),
+  t('19023', 'Mumbai Firozpur Janata Express', [
+    ['MTJ', null, '09:45'],
+    ['NDLS', '12:45', null],
+  ]),
+  t('19053', 'Surat - Muzaffarpur Express', [
+    ['AGC', null, '07:10'],
+    ['CNB', '11:50', '12:05'],
+    ['LKO', '13:35', null],
+  ]),
+  t('19165', 'Sabarmati Express', [
+    ['CNB', null, '23:20'],
+    ['LKO', '00:50', null, 1],
+  ]),
+  t('19167', 'Sabarmati Express', [
+    ['CNB', null, '23:20'],
+    ['LKO', '00:50', '01:05', 1],
+    ['BSB', '09:50', null, 1],
+  ]),
+  t('19168', 'Sabarmati Express', [
+    ['BSB', null, '13:55'],
+    ['LKO', '23:15', '23:25'],
+    ['CNB', '01:02', null, 1],
+  ]),
+  t('19269', 'Porbandar Muzaffarpur Express', [
+    ['GZB', null, '21:04'],
+    ['LKO', '05:20', '05:55', 1],
+    ['GKP', '11:25', null, 1],
+  ]),
+  t('19313', 'Indore-Patna Express', [
+    ['CNB', null, '04:05'],
+    ['LKO', '05:25', '05:35'],
+    ['BSB', '11:10', null],
+  ]),
+  t('19314', 'Patna Indore Express', [
+    ['BSB', null, '16:00'],
+    ['LKO', '22:25', '22:35'],
+    ['CNB', '00:28', null, 1],
+  ]),
+  t('19321', 'Indore-Rajendranagar Express', [
+    ['CNB', null, '04:05'],
+    ['LKO', '05:25', '05:35'],
+    ['BSB', '11:35', null],
+  ]),
+  t('19322', 'Patna-Indore Express', [
+    ['BSB', null, '16:00'],
+    ['LKO', '22:25', '22:35'],
+    ['CNB', '00:28', null, 1],
+  ]),
+  t('19566', 'Uttranchal Express', [
+    ['GZB', null, '12:30'],
+    ['NDLS', '13:10', null],
+  ]),
+  t('19601', 'Ajmer New Jalpaiguri Weekly Express', [
+    ['GZB', null, '15:28'],
+    ['LKO', '23:40', '23:50'],
+    ['GKP', '04:45', null, 1],
+  ]),
+  t('19709', 'Jaipur - Kamakhya Kavi Guru Express', [
+    ['MTJ', null, '04:35'],
+    ['CNB', '11:50', '12:20'],
+    ['LKO', '13:45', '14:00'],
+    ['GKP', '20:50', null],
+  ]),
+  t('22403', 'Puducherry-New Delhi SF Express', [
+    ['AGC', null, '23:50'],
+    ['MTJ', '00:47', '00:50', 1],
+    ['NDLS', '04:00', null, 1],
+  ]),
+  t('22407', 'Varanasi-Delhi Anand Vihar Terminus Garib Rath', [
+    ['BSB', null, '19:30'],
+    ['LKO', '01:20', '01:30', 1],
+    ['GZB', '09:44', null, 1],
+  ]),
+  t('22423', 'Guwahati-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '02:55'],
+    ['CNB', '05:00', '05:08'],
+    ['ALJN', '08:42', '08:42'],
+    ['GZB', '09:56', '09:56'],
+    ['NDLS', '10:10', null],
+  ]),
+  t('22811', 'Bhubaneshwar-New Delhi Rajdhani Express', [
+    ['PRYJ', null, '03:12'],
+    ['CNB', '05:20', '05:28'],
+    ['ALJN', '09:07', '09:07'],
+    ['GZB', '10:21', '10:21'],
+    ['NDLS', '10:35', null],
+  ]),
+  t('22823', 'Bhubaneswar - New Delhi Rajdhani Express', [
+    ['PRYJ', null, '03:12'],
+    ['CNB', '05:20', '05:28'],
+    ['ALJN', '09:07', '09:07'],
+    ['GZB', '10:21', '10:21'],
+    ['NDLS', '10:35', null],
+  ]),
+  t('24227', 'Varuna Express', [
+    ['BSB', null, '04:55'],
+    ['LKO', '09:50', '10:00'],
+    ['CNB', '11:35', null],
+  ]),
+  t('24228', 'Varuna Express', [
+    ['CNB', null, '16:00'],
+    ['LKO', '17:30', '17:50'],
+    ['BSB', '23:20', null],
+  ]),
+  t('24369', 'Triveni Express', [
+    ['PRYJ', null, '03:05'],
+    ['LKO', '08:30', null],
+  ]),
+  t('51813', 'Jhansi Lucknow Passenger', [
+    ['CNB', null, '08:54'],
+    ['LKO', '11:20', null],
+  ]),
+  t('51901', 'Agra Delhi Passenger', [
+    ['AGC', null, '08:02'],
+    ['MTJ', '09:50', '10:00'],
+    ['NDLS', '15:00', null],
+  ]),
+  t('54021', 'Tilak Bridge Passenger', [
+    ['GZB', null, '07:53'],
+    ['NDLS', '08:58', null],
+  ]),
+  t('54255', 'Varanasi - Lucknow Passenger', [
+    ['BSB', null, '05:20'],
+    ['LKO', '14:55', null],
+  ]),
+  t('54333', 'Varanasi Lucknow Passenger', [
+    ['BSB', null, '04:10'],
+    ['LKO', '16:10', null],
+  ]),
+  t('54412', 'Meerut Ndls Rewari Passenger', [
+    ['GZB', null, '08:17'],
+    ['NDLS', '09:05', null],
+  ]),
+  t('54474', 'Saharanpur Delhi Passenger', [
+    ['GZB', null, '07:31'],
+    ['NDLS', '08:25', null],
+  ]),
+  t('54539', 'Nizamuddin Ambala Passenger', [
+    ['NDLS', null, '04:00'],
+    ['GZB', '05:28', '05:30'],
+    ['UMB', '14:15', null],
+  ]),
+  t('54540', 'Ambala Delhi Passenger', [
+    ['UMB', null, '14:35'],
+    ['GZB', '23:38', '23:41'],
+    ['NDLS', '01:00', null, 1],
+  ]),
+  t('64449', 'Ghaziabad New Delhi Ladies Special', [
+    ['GZB', null, '08:45'],
+    ['NDLS', '09:35', null],
+  ]),
+  t('84369', 'Tribeni Link Express', [
+    ['PRYJ', null, '03:05'],
+    ['LKO', '08:30', null],
   ]),
 ];
 

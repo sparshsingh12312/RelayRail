@@ -31,7 +31,7 @@ is late, the updates go quiet, and a missed change means a cold platform at midn
   missing in plain words — "65% chance you miss it" — and one sentence: "You need ~7 min to change
   trains; you'll likely have 5." A two-leg rail-line timeline (scheduled vs expected), a **freshness
   chip** that fades as the data ages, a **fog card** with live visibility at the change station, and a
-  **plan B** card ("Next option: Haryana Link 90203 at 19:15, 100% chance you make it").
+  **plan B** card ("Next option: Jammu Rajdhani Express 12425 at 20:40").
 - **Smart alerts.** Email through Amazon SNS, plus in-app toasts and browser notifications.
 - **Demo mode** (clearly labelled "simulated train feed"): add delay, cut the updates, roll in fog,
   slow the change, skip ahead, run the clock ×10, evaluate now, clear, reset. It makes the demo
@@ -119,7 +119,7 @@ Everything runs in one Region, ap-southeast-2 (our AWS project is Region-locked)
 ## Data and credits
 
 - Visibility: **Open-Meteo.com** (CC BY 4.0), credited in the app.
-- Timetable: our own **sample timetable**: real station names, invented trains and times.
+- Timetable: **real Indian Railways trains** from the DataMeet dataset (CC0, 2016 snapshot).
 - Libraries, fonts and icons with licenses: [CREDITS.md](CREDITS.md).
 
 ## Honest limits, and what's next

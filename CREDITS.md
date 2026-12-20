@@ -7,9 +7,12 @@ else's work that we use under its license. Thank you.
 
 - **Weather / visibility:** [Open-Meteo.com](https://open-meteo.com/) Forecast API, hourly `visibility`.
   Licensed **CC BY 4.0**. Credited in the app footer.
-- **Timetable:** a _sample_ timetable we wrote ourselves (`packages/data`). Station names and approximate
-  coordinates are real places; train numbers, names and times are invented and do not describe real
-  Indian Railways services.
+- **Timetable:** real Indian Railways trains (numbers, names, stops and times) from the
+  [DataMeet railways dataset](https://github.com/datameet/railways), released under **CC0**. It is a
+  2016 snapshot, so some times may have changed. `packages/data/scripts/build-timetable.mjs` builds
+  `src/trains.ts` from its `schedules.json`, keeping only stops at our 12 stations.
+- **Map tiles:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), shown
+  with **Leaflet** (BSD-2-Clause). Credited on the map.
 - **Train running status:** simulated by our own `SimulatedProvider`. No NTES/IRCTC data, no scraping.
 
 ## Fonts and icons
@@ -25,6 +28,8 @@ else's work that we use under its license. Thank you.
 | React Router                                     | routing                                | MIT        |
 | TanStack Query                                   | data fetching / polling                | MIT        |
 | Recharts                                         | "How it decides" chart                 | MIT        |
+| Leaflet                                          | route map                              | BSD-2      |
+| Motion                                           | intro and scroll animation             | MIT        |
 | Tailwind CSS (+ `@tailwindcss/vite`)             | styling                                | MIT        |
 | Vite, `@vitejs/plugin-react`                     | build                                  | MIT        |
 | zod                                              | request validation                     | MIT        |

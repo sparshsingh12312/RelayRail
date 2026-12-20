@@ -22,8 +22,8 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     const deps = { provider: new SimulatedProvider(), realNow: c.now };
     const trip = await svc.createTrip(
       {
-        leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-        leg2: { train: '90201', to: 'PNP' },
+        leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+        leg2: { train: '12005', to: 'PNP' },
         email: 'asha@example.com',
         modifiers: {},
         demo: true,
@@ -62,9 +62,9 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     );
     expect(v.level).toBe('AT_RISK');
     const atRisk = aws.published.find((p) => /AT RISK/.test(p.subject));
-    expect(atRisk?.message).toMatch(/Plan B: .* \(90203\)/);
+    expect(atRisk?.message).toMatch(/Plan B: .* \(12425\)/);
     expect(atRisk?.tripId).toBe(id);
-    expect(v.planB.recommended?.train).toBe('90203');
+    expect(v.planB.recommended?.train).toBe('12425');
 
     await svc.applySim(id, { action: 'clear' }, deps);
     c.tick(1 * MIN);
@@ -83,8 +83,8 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     const deps = { provider: new SimulatedProvider(), realNow: c.now };
     const trip = await svc.createTrip(
       {
-        leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-        leg2: { train: '90201', to: 'PNP' },
+        leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+        leg2: { train: '12005', to: 'PNP' },
         email: 'a@b.co',
         modifiers: {},
         demo: true,
@@ -104,8 +104,8 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     const deps = { provider: new SimulatedProvider(), realNow: c.now };
     const trip = await svc.createTrip(
       {
-        leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-        leg2: { train: '90201', to: 'PNP' },
+        leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+        leg2: { train: '12005', to: 'PNP' },
         modifiers: {},
         demo: true,
       },

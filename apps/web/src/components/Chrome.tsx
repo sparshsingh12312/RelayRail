@@ -63,15 +63,24 @@ export function Shell({
             <img src="/favicon.svg" alt="" className="size-7" /> FOG MODE
           </Link>
           <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs text-haze">
-            Sample timetable
+            Simulated delays
           </span>
         </header>
         <main className="flex flex-1 flex-col">{children}</main>
         <footer className={`mt-10 space-y-1 ${wide ? column : 'max-w-3xl'}`}>
           <div className="max-w-3xl space-y-1 text-xs leading-relaxed text-haze lg:mt-16 lg:border-t lg:border-white/10 lg:pt-6">
             <p>
-              Sample timetable with invented trains, and a simulated train feed: India has no public
-              real-time train-status API, and we don't scrape one.
+              Real Indian Railways timetable from{' '}
+              <a
+                className="underline underline-offset-2"
+                href="https://github.com/datameet/railways"
+                target="_blank"
+                rel="noreferrer"
+              >
+                DataMeet
+              </a>{' '}
+              (CC0, a 2016 snapshot, so some times may have changed). Train delays are simulated:
+              India has no public live running-status API, and we don't scrape one.
             </p>
             <p>
               Visibility data by{' '}

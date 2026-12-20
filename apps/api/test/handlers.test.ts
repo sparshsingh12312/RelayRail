@@ -25,8 +25,8 @@ function ev(
 }
 const body = (r: { body?: string }) => JSON.parse(r.body ?? '{}');
 const demo = {
-  leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-  leg2: { train: '90201', to: 'PNP' },
+  leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+  leg2: { train: '12005', to: 'PNP' },
   demo: true,
 };
 
@@ -65,8 +65,8 @@ describe('api handler', () => {
     const r = await api(
       ev('POST /trips', {
         body: {
-          leg1: { train: '90101', from: 'NDLS', change: 'GZB' },
-          leg2: { train: '90201', to: 'PNP' },
+          leg1: { train: '12815', from: 'NDLS', change: 'GZB' },
+          leg2: { train: '12005', to: 'PNP' },
         },
       }),
     );
@@ -80,8 +80,8 @@ describe('api handler', () => {
     const r = await api(
       ev('POST /trips', {
         body: {
-          leg1: { train: '90101', from: 'GZB', change: 'NDLS' },
-          leg2: { train: '90401', to: 'GKP' },
+          leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+          leg2: { train: '11015', to: 'GKP' },
         },
       }),
     );
@@ -185,7 +185,7 @@ describe('fog fetcher', () => {
 
 describe('providers', () => {
   const trip = {
-    leg1: { train: '90101', to: 'NDLS', scheduledArrival: 10_000_000 },
+    leg1: { train: '12815', to: 'NDLS', scheduledArrival: 10_000_000 },
     sim: { silentUntil: null, trueDelayMin: 7, fogOverride: false, fogOnAt: null },
   } as never;
 
