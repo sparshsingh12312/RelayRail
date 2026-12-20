@@ -53,6 +53,11 @@ describe('explain', () => {
     );
   });
 
+  it('writes a long wait in hours, not "1309" minutes (regression)', () => {
+    const r = assessRisk(baseInput({ leg2ScheduledDeparture: T0 + min(22 * 60) }));
+    expect(explain(r, 'SAFE')).toMatch(/you'll likely have about \d+ h( \d+ min)?\.$/);
+  });
+
   it('explains certain misses', () => {
     expect(explain(assessRisk(baseInput({ leg1Cancelled: true })), 'MISSED')).toMatch(
       /first train is cancelled/,

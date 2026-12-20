@@ -1,134 +1,183 @@
-// Builds src/trains.ts from the DataMeet Indian Railways dataset (CC0):
-// https://github.com/datameet/railways (schedules.json).
-// Usage: node scripts/build-timetable.mjs /path/to/schedules.json > src/trains.ts
-// Keeps real trains that run between the corridor pairs RelayTrain covers, with only the stops at
-// RelayTrain's 12 stations. Prayagraj appears as its old code ALD in the dataset.
-import { readFileSync } from 'node:fs';
+// Builds RelayTrain's all-India timetable from the DataMeet Indian Railways dataset (CC0):
+// https://github.com/datameet/railways (stations.json and schedules.json, a 2016 snapshot).
+//
+// Usage, from packages/data:
+//   node scripts/build-timetable.mjs <stations.json> <schedules.json>
+// Writes:
+//   src/generated/india.ts   compact text tables the API parses at start-up
+// Then run scripts/web-stations.ts (see its header) to refresh the web app's station list.
+//
+// Keeps every regular train (five-digit numbers, no specials) and every stop at a station with
+// coordinates. Station codes renamed since 2016 are mapped to today's codes.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OURS = [
-  'NDLS',
-  'GZB',
-  'PNP',
-  'UMB',
-  'ALJN',
-  'AGC',
-  'MTJ',
-  'CNB',
-  'LKO',
-  'GKP',
-  'PRYJ',
-  'BSB',
-];
-const ALIAS = { ALD: 'PRYJ', PRYJ: 'PRYJ' };
-const PAIRS = [
-  ['GZB', 'NDLS'],
-  ['ALJN', 'NDLS'],
-  ['AGC', 'NDLS'],
-  ['MTJ', 'NDLS'],
-  ['NDLS', 'PNP'],
-  ['NDLS', 'UMB'],
-  ['CNB', 'LKO'],
-  ['PRYJ', 'LKO'],
-  ['BSB', 'LKO'],
-  ['LKO', 'GKP'],
-];
-
-const rows = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const byTrain = new Map();
-for (const r of rows) {
-  const code = ALIAS[r.station_code] ?? r.station_code;
-  if (!OURS.includes(code)) continue;
-  if (!byTrain.has(r.train_number)) byTrain.set(r.train_number, []);
-  byTrain.get(r.train_number).push({ ...r, code });
+const here = dirname(fileURLToPath(import.meta.url));
+const [stationsPath, schedulesPath] = process.argv.slice(2);
+if (!stationsPath || !schedulesPath) {
+  console.error('usage: build-timetable.mjs <stations.json> <schedules.json>');
+  process.exit(1);
 }
-const hhmm = (t) => (t && /^\d\d:\d\d/.test(t) ? t.slice(0, 5) : null);
-const mins = (t, day) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) + day * 1440;
+
+/** Codes and names that changed after the 2016 snapshot. */
+const RENAMED = {
+  ALD: { code: 'PRYJ', name: 'Prayagraj Junction' },
+  CSTM: { code: 'CSMT', name: 'Mumbai CSMT' },
+  MGS: { code: 'DDU', name: 'Pt. Deen Dayal Upadhyaya Junction' },
+  BCT: { code: 'MMCT', name: 'Mumbai Central' },
+};
+/** City names as they are used today (search on the web also matches the old ones). */
+const MODERN = {
+  Bangalore: 'Bengaluru',
+  Trivandrum: 'Thiruvananthapuram',
+  Vishakapatnam: 'Visakhapatnam',
+  Visakapatnam: 'Visakhapatnam',
+  Gurgaon: 'Gurugram',
+  Mysore: 'Mysuru',
+  Calicut: 'Kozhikode',
+  Allahabad: 'Prayagraj',
+};
+const codeOf = (c) => RENAMED[c]?.code ?? c;
+
 const titleCase = (s) =>
   s
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/\b([A-Za-z])([A-Za-z]*)/g, (_, a, b) => a.toUpperCase() + b.toLowerCase())
     .replace(/\b(Sf|Exp)\b/g, (m) => (m === 'Sf' ? 'SF' : 'Express'))
+    .replace(/\bJn\b/g, 'Junction')
     .replace(/\bNewdelhi\b/g, 'New Delhi')
-    .replace(/\bMemu\b/g, 'MEMU')
-    .replace(/\bAc\b/g, 'AC')
-    .replace(/\bEmu\b/g, 'EMU')
-    .replace(/\bLtt\b/g, 'LTT');
+    .replace(/\b(Memu|Demu|Emu|Mmts|Ltt|Ac|Csmt|Cstm)\b/g, (m) => m.toUpperCase())
+    .replace(
+      /\b(Bangalore|Trivandrum|Vishakapatnam|Visakapatnam|Gurgaon|Mysore|Calicut|Allahabad)\b/g,
+      (m) => MODERN[m],
+    );
+
+// ---------- stations
+const features = JSON.parse(readFileSync(stationsPath, 'utf8')).features;
+const stationMap = new Map();
+for (const f of features) {
+  const p = f.properties;
+  if (!f.geometry || !p.code || p.code.startsWith('XX')) continue;
+  const code = codeOf(p.code);
+  if (stationMap.has(code)) continue;
+  const [lon, lat] = f.geometry.coordinates;
+  if (!(lat > 5 && lat < 38 && lon > 66 && lon < 99)) continue; // outside India: bad point
+  stationMap.set(code, {
+    code,
+    name: RENAMED[p.code]?.name ?? titleCase(p.name ?? code),
+    lat: Math.round(lat * 1e4) / 1e4,
+    lon: Math.round(lon * 1e4) / 1e4,
+    state: p.state ?? '',
+    trains: 0,
+  });
+}
+
+// ---------- trains
+const rows = JSON.parse(readFileSync(schedulesPath, 'utf8'));
+const byTrain = new Map();
+for (const r of rows) {
+  const code = codeOf(r.station_code);
+  if (!stationMap.has(code)) continue;
+  if (!/^[1-9]\d{4}$/.test(r.train_number)) continue; // skip specials and slip coaches
+  if (!byTrain.has(r.train_number)) byTrain.set(r.train_number, []);
+  byTrain.get(r.train_number).push({ ...r, code });
+}
+const hhmm = (t) => (t && /^\d\d:\d\d/.test(t) ? t.slice(0, 5) : null);
+const mins = (t, day) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) + day * 1440;
 
 const out = [];
+let dropped = 0;
+const why = { ends: 0, day: 0, gap: 0, mid: 0 };
 for (const [num, list] of byTrain) {
   list.sort((a, b) => a.id - b.id);
-  // One stop per station, in running order.
   const seen = new Set();
-  const stops = list.filter((s) => !seen.has(s.code) && seen.add(s.code));
-  if (stops.length < 2 || !/^[1-9]\d{4}$/.test(num)) continue; // skip specials and slip coaches
+  const timed = (s) => hhmm(s.arrival) || hhmm(s.departure);
+  // Stations a train runs through without stopping are listed with no times: leave them out.
+  const stops = list.filter(
+    (s, i) =>
+      (i === 0 || i === list.length - 1 || timed(s)) && !seen.has(s.code) && seen.add(s.code),
+  );
+  if (stops.length < 2) continue;
   const firstDay = stops[0].day;
   const built = stops.map((s, i) => ({
     station: s.code,
     arr: i === 0 ? null : hhmm(s.arrival),
     dep: i === stops.length - 1 ? null : hhmm(s.departure),
-    day: s.day - firstDay,
+    day: Math.max(0, s.day - firstDay),
   }));
-  // Fill a missing time at an intermediate stop from its other time.
   for (const s of built.slice(1, -1)) {
     s.arr ??= s.dep;
     s.dep ??= s.arr;
   }
-  if (built.some((s, i) => (i > 0 && !s.arr) || (i < built.length - 1 && !s.dep))) continue;
-  // Times must run forward; fix the day where the data only rolls past midnight.
+  if (built.some((s, i) => (i > 0 && !s.arr) || (i < built.length - 1 && !s.dep))) {
+    why.ends++;
+    dropped++;
+    continue;
+  }
+  // Times must run forward. The dataset's day numbers are unreliable, so work the day out from the
+  // clock alone: a stop whose time is earlier than the last one is on a later day.
   let last = -1;
+  let day = 0;
   let ok = true;
   for (const s of built) {
-    for (const k of ['arr', 'dep']) {
-      if (!s[k]) continue;
-      let m = mins(s[k], s.day);
-      if (m < last && k === 'dep' && mins(s[k], s.day + 1) - last < 120) {
-        ok = false;
-      }
-      if (m < last) ok = false;
-      last = m;
+    const first = s.arr ?? s.dep;
+    while (mins(first, day) < last) day++;
+    let bad = null;
+    if (day > 6) bad = 'day';
+    else if (last >= 0 && mins(first, day) - last > 20 * 60) bad = 'gap';
+    s.day = day;
+    if (s.arr && s.dep && mins(s.dep, day) < mins(s.arr, day)) bad = 'mid'; // leaves after midnight
+    if (bad) {
+      ok = false;
+      why[bad]++;
     }
+    last = mins(s.dep ?? s.arr, day);
   }
-  if (!ok) continue;
-  const serves = PAIRS.some(([a, b]) => {
-    const i = built.findIndex((s) => s.station === a);
-    const j = built.findIndex((s) => s.station === b);
-    return i >= 0 && j > i;
-  });
-  if (!serves) continue;
+  if (!ok) {
+    dropped++;
+    continue;
+  }
+  for (const s of built) stationMap.get(s.station).trains++;
   out.push({ number: num, name: titleCase(list[0].train_name), stops: built });
 }
 out.sort((a, b) => a.number.localeCompare(b.number));
 
-const lines = out.map((t) => {
-  const rowsTxt = t.stops
-    .map(
-      (s) =>
-        `    [${[`'${s.station}'`, s.arr ? `'${s.arr}'` : 'null', s.dep ? `'${s.dep}'` : 'null', ...(s.day ? [s.day] : [])].join(', ')}],`,
-    )
-    .join('\n');
-  return `  t('${t.number}', ${JSON.stringify(t.name).replace(/^"|"$/g, "'").replace(/\\"/g, '"')}, [\n${rowsTxt}\n  ]),`;
-});
+// Only stations some train stops at.
+const stations = [...stationMap.values()]
+  .filter((s) => s.trains > 0)
+  .sort((a, b) => a.code.localeCompare(b.code));
 
-process.stdout.write(`import type { StopDto, TrainDto } from '@fogmode/shared';
+// ---------- write
+const clean = (s) => s.replace(/[|;,\n]/g, ' ');
+const stationsTxt = stations
+  .map((s) => [s.code, clean(s.name), s.lat, s.lon, clean(s.state), s.trains].join('|'))
+  .join('\n');
+const t4 = (t) => (t ? t.replace(':', '') : '');
+const trainsTxt = out
+  .map(
+    (t) =>
+      `${t.number}|${clean(t.name)}|` +
+      t.stops.map((s) => [s.station, t4(s.arr), t4(s.dep), s.day || ''].join(',')).join(';'),
+  )
+  .join('\n');
 
-/**
- * Real Indian Railways trains, built by scripts/build-timetable.mjs from the DataMeet railways
- * dataset (CC0, https://github.com/datameet/railways). Only stops at RelayTrain's stations are kept.
- * The dataset is a 2016 snapshot, so some times may have changed since. Times are IST; \`day\`
- * counts days after the first stop listed here.
- */
-type Row = [station: string, arr: string | null, dep: string | null, day?: number];
-const t = (number: string, name: string, rows: Row[]): TrainDto => ({
-  number,
-  name,
-  stops: rows.map(([station, arr, dep, day]): StopDto => ({ station, arr, dep, day: day ?? 0 })),
-});
-
-export const trains: TrainDto[] = [
-${lines.join('\n')}
-];
-
-export const trainByNumber = new Map(trains.map((tr) => [tr.number, tr]));
-`);
-console.error(`${out.length} trains`);
+const genDir = join(here, '../src/generated');
+mkdirSync(genDir, { recursive: true });
+writeFileSync(
+  join(genDir, 'india.ts'),
+  `// Generated by scripts/build-timetable.mjs from the DataMeet railways dataset (CC0,
+// https://github.com/datameet/railways, 2016 snapshot). Do not edit by hand.
+//
+// STATIONS: code|name|lat|lon|state|trains stopping
+// TRAINS:   number|name|stops, each stop "code,arr HHMM,dep HHMM,day" (day = days after origin)
+export const STATIONS_TXT = ${JSON.stringify(stationsTxt)};
+export const TRAINS_TXT = ${JSON.stringify(trainsTxt)};
+`,
+);
+console.error(JSON.stringify(why));
+console.error(
+  `${out.length} trains (${dropped} dropped for bad times), ${stations.length} stations, ` +
+    `${(trainsTxt.length / 1e6).toFixed(1)} MB of train text`,
+);

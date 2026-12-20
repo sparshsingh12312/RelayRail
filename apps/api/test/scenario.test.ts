@@ -124,3 +124,47 @@ describe('demo scenario end to end (in-memory AWS)', () => {
     expect(v.now - before).toBeGreaterThanOrEqual(15 * MIN);
   });
 });
+
+describe('weather for any station in India', () => {
+  beforeEach(() => aws.reset());
+
+  it('fetches live visibility on demand for a change station outside the scheduled hubs', async () => {
+    const c = clock(istToEpoch('2026-12-18', '11:00'));
+    const fetchFog = vi.fn(async () => 350);
+    const deps = { provider: new SimulatedProvider(), realNow: c.now, fetchFog };
+    const trip = await svc.createTrip(
+      {
+        leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+        leg2: { train: '12005', to: 'PNP' },
+        modifiers: {},
+        demo: true,
+      },
+      deps,
+    );
+    const v = await svc.getTripView(trip.id, deps);
+    expect(v.fog).toMatchObject({ station: 'NDLS', visibilityM: 350, source: 'open-meteo' });
+    const calls = fetchFog.mock.calls.length;
+    await svc.getTripView(trip.id, deps); // a fresh reading is not fetched again
+    expect(fetchFog.mock.calls.length).toBe(calls);
+  });
+
+  it('falls back to "unavailable" when the on-demand fetch fails', async () => {
+    const c = clock(istToEpoch('2026-12-18', '11:00'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetchFog = vi.fn(async () => {
+      throw new Error('timeout');
+    });
+    const deps = { provider: new SimulatedProvider(), realNow: c.now, fetchFog };
+    const trip = await svc.createTrip(
+      {
+        leg1: { train: '12815', from: 'GZB', change: 'NDLS' },
+        leg2: { train: '12005', to: 'PNP' },
+        modifiers: {},
+        demo: true,
+      },
+      deps,
+    );
+    const v = await svc.getTripView(trip.id, deps);
+    expect(v.fog.source).toBe('unavailable');
+  });
+});

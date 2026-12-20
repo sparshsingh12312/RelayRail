@@ -19,6 +19,12 @@ export function explain(r: RiskResult, level: AlertLevel): string {
   }
   if (have <= 0)
     return `You need ~${need} min to change trains; your first train is likely to arrive after the onward one leaves.`;
+  if (have >= 120) {
+    const h = Math.floor(have / 60);
+    const m = have % 60;
+    const wait = m ? `${h} h ${m} min` : `${h} h`;
+    return `You need ~${need} min to change trains; you'll likely have about ${wait}.`;
+  }
   return `You need ~${need} min to change trains; you'll likely have ${have}.`;
 }
 

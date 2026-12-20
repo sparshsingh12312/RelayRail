@@ -10,7 +10,8 @@ else's work that we use under its license. Thank you.
 - **Timetable:** real Indian Railways trains (numbers, names, stops and times) from the
   [DataMeet railways dataset](https://github.com/datameet/railways), released under **CC0**. It is a
   2016 snapshot, so some times may have changed. `packages/data/scripts/build-timetable.mjs` builds
-  `src/trains.ts` from its `schedules.json`, keeping only stops at our 12 stations.
+  `src/generated/india.ts` from its `stations.json` and `schedules.json`: every regular train (4,601) and
+  every station with coordinates that a train stops at (7,480).
 - **Map tiles:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), shown
   with **Leaflet** (BSD-2-Clause). Credited on the map.
 - **Train running status:** simulated by our own `SimulatedProvider`. No NTES/IRCTC data, no scraping.

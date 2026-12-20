@@ -1,4 +1,4 @@
-import { stations, trainsBetween } from '@fogmode/data';
+import { hubs, trainsBetween } from '@fogmode/data';
 import { createTripSchema, simSchema, subscribeSchema, trainsQuerySchema } from '@fogmode/shared';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { z } from 'zod';
@@ -11,10 +11,17 @@ const tripId = z.uuid();
 type Route = (event: APIGatewayProxyEventV2, params: Record<string, string>) => Promise<Result>;
 
 const routes: Record<string, Route> = {
-  'GET /stations': async () => json(200, { stations, sample: true }),
+  // The full list (7,000+ stations) is a static file on the web app; this lists the major hubs.
+  'GET /stations': async () => json(200, { stations: hubs, sample: false }),
   'GET /trains': async (e) => {
     const q = trainsQuerySchema.parse(e.queryStringParameters ?? {});
-    return json(200, { trains: trainsBetween(q.from, q.to), sample: true });
+    if (!q.from || !q.to) throw new HttpError(400, 'VALIDATION', 'Give both from and to');
+    // Only the two stops asked about: a long-distance train can have 100+ stops.
+    const trains = trainsBetween(q.from, q.to).map((t) => ({
+      ...t,
+      stops: t.stops.filter((s) => s.station === q.from || s.station === q.to),
+    }));
+    return json(200, { trains, sample: false });
   },
   'POST /trips': async (e) => {
     const req = createTripSchema.parse(parseBody(e));

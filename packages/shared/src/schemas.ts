@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const stationCode = z.string().regex(/^[A-Z]{2,5}$/, 'station code');
+export const stationCode = z.string().regex(/^[A-Z]{1,5}$/, 'station code');
 export const trainNumber = z.string().regex(/^\d{5}$/, 'train number');
 
 export const createTripSchema = z

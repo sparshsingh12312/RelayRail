@@ -111,7 +111,12 @@ export function RouteMap({
         })
         .addTo(g);
     });
-    m.fitBounds(L.latLngBounds(pts).pad(route ? 0.35 : 0.12), { animate: false });
+    // Pixel padding leaves room for the labels without zooming far out on long routes.
+    m.fitBounds(L.latLngBounds(pts).pad(0.05), {
+      animate: false,
+      padding: route ? [90, 50] : [20, 20],
+      maxZoom: 11,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, route, highlight, weather.data]);
 

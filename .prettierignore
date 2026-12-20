@@ -4,3 +4,5 @@ coverage
 cdk.out
 node_modules
 docs/video
+packages/data/src/generated
+apps/web/public/stations.json

@@ -1,6 +1,6 @@
 # RelayTrain — Know before you run.
 
-**Honest connection-risk alerts for two-train journeys in North India's fog season.** Enter both trains;
+**Honest connection-risk alerts for two-train journeys anywhere in India, built for the fog season.** Enter both trains;
 RelayTrain turns late, patchy delay reports into a plain chance of missing your change, alerts you once at
 the right moment, and hands you a concrete plan B.
 

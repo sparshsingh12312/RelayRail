@@ -1,6 +1,6 @@
 import { addDays, DAY_MS, istDate, istToEpoch, type LegDto, type TrainDto } from '@fogmode/shared';
 import { stationByCode } from './stations';
-import { trainByNumber, trains } from './trains';
+import { callsAt, trainByNumber, trains } from './trains';
 
 export class TimetableError extends Error {
   constructor(
@@ -24,7 +24,12 @@ export function serves(train: TrainDto, from?: string, to?: string): boolean {
 }
 
 export function trainsBetween(from?: string, to?: string): TrainDto[] {
-  return trains.filter((t) => serves(t, from, to));
+  const pool = from
+    ? (callsAt.get(from) ?? []).map((c) => c.train)
+    : to
+      ? (callsAt.get(to) ?? []).map((c) => c.train)
+      : trains;
+  return pool.filter((t) => serves(t, from, to));
 }
 
 /** Absolute times for one leg, given the train's origin service date (IST). */

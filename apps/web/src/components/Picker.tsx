@@ -5,6 +5,22 @@ export interface Option {
   value: string;
   label: string;
   hint?: string;
+  /** Extra words that should match in search but are not shown (an old city name, say). */
+  keywords?: string;
+}
+
+/** Rows shown at once; long lists (7,000+ stations) are narrowed by typing. */
+const MAX_ROWS = 60;
+
+/** Best matches first: exact code, then name prefix, then a word in the name, then anywhere. */
+function rank(o: Option, s: string): number {
+  const label = o.label.toLowerCase();
+  const code = o.value.toLowerCase();
+  if (code === s) return 0;
+  if (label.startsWith(s)) return 1;
+  if (label.includes(` ${s}`) || code.startsWith(s)) return 2;
+  if (`${label} ${code} ${o.hint ?? ''} ${o.keywords ?? ''}`.toLowerCase().includes(s)) return 3;
+  return -1;
 }
 
 interface Props {
@@ -25,11 +41,18 @@ export function Picker({ label, placeholder, options, value, onChange, disabled,
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const selected = options.find((o) => o.value === value);
-  const filtered = useMemo(() => {
+  const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return options;
-    return options.filter((o) => `${o.label} ${o.value} ${o.hint ?? ''}`.toLowerCase().includes(s));
+    const scored: [number, number, Option][] = [];
+    options.forEach((o, i) => {
+      const r = rank(o, s);
+      if (r >= 0) scored.push([r, i, o]);
+    });
+    // Within a rank, keep the caller's order (busier stations first).
+    return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , o]) => o);
   }, [options, q]);
+  const filtered = matches.slice(0, MAX_ROWS);
 
   const choose = (o: Option) => {
     onChange(o.value);
@@ -113,6 +136,11 @@ export function Picker({ label, placeholder, options, value, onChange, disabled,
             {filtered.length === 0 && (
               <li className="px-3.5 py-3 text-sm text-haze">
                 No match. Try a station or train name.
+              </li>
+            )}
+            {matches.length > MAX_ROWS && !q.trim() && (
+              <li className="px-3.5 pt-1 pb-2 text-xs text-haze">
+                Showing the busiest. Type a name or code to search all {matches.length}.
               </li>
             )}
             {filtered.map((o, i) => (

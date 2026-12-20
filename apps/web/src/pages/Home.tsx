@@ -2,7 +2,7 @@ import type { TrainDto } from '@fogmode/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowDown, BellRing, CloudFog, Loader2, Route, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shell } from '../components/Chrome';
 import { INTRO_S, shouldPlay } from '../components/Intro';
@@ -48,6 +48,26 @@ const points = [
   { icon: BellRing, text: 'We alert you early, with a plan B, only when it matters.' },
 ];
 
+/** Old city names people still search by. */
+const FORMER: Record<string, string> = {
+  Bengaluru: 'bangalore',
+  Thiruvananthapuram: 'trivandrum',
+  Visakhapatnam: 'vizag vishakapatnam',
+  Gurugram: 'gurgaon',
+  Mysuru: 'mysore',
+  Kozhikode: 'calicut',
+  Prayagraj: 'allahabad',
+  Mumbai: 'bombay',
+  Chennai: 'madras',
+  Kolkata: 'calcutta',
+  'Pt. Deen Dayal Upadhyaya': 'mughal sarai ddu',
+};
+const formerNames = (name: string) =>
+  Object.entries(FORMER)
+    .filter(([now]) => name.includes(now))
+    .map(([, old]) => old)
+    .join(' ');
+
 export function Home() {
   const nav = useNavigate();
   const stations = useStations();
@@ -83,11 +103,19 @@ export function Home() {
       ...(email ? { email } : {}),
     });
 
-  const stationOptions = (stations.data ?? []).map((s) => ({
-    value: s.code,
-    label: s.name,
-    hint: s.code,
-  }));
+  const stationOptions = useMemo(
+    () =>
+      [...(stations.data ?? [])]
+        .sort((a, b) => b.trains - a.trains)
+        .map((s) => ({
+          value: s.code,
+          label: s.name,
+          hint: s.state ? `${s.code} · ${s.state}` : s.code,
+          keywords: formerNames(s.name),
+        })),
+    [stations.data],
+  );
+  const hubs = useMemo(() => (stations.data ?? []).filter((s) => s.hub), [stations.data]);
   const trainOptions = (list: TrainDto[] | undefined, at: string | null, field: 'dep' | 'arr') =>
     (list ?? []).map((t) => ({
       value: t.number,
@@ -190,7 +218,7 @@ export function Home() {
               </li>
             ))}
           </ul>
-          <LineWeather stations={stations.data ?? []} />
+          <LineWeather stations={hubs} />
         </div>
         <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-sm sm:p-8">
           <form onSubmit={submit} className="space-y-4" aria-labelledby="setup-h">
@@ -233,7 +261,7 @@ export function Home() {
               placeholder={
                 from && change
                   ? leg1Trains.data?.length === 0
-                    ? 'No sample train on this route'
+                    ? 'No direct train between these stations'
                     : 'Choose a train'
                   : 'Pick both stations first'
               }
@@ -259,7 +287,7 @@ export function Home() {
               placeholder={
                 change && to
                   ? leg2Trains.data?.length === 0
-                    ? 'No sample train on this route'
+                    ? 'No direct train between these stations'
                     : 'Choose a train'
                   : 'Pick the stations first'
               }

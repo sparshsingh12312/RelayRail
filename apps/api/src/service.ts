@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fetchStationFog } from './handlers/fogFetcher';
 import { DEMO_TRIP, laterServices, planTrip, stationByCode, TimetableError } from '@fogmode/data';
 import {
   assessRisk,
@@ -41,8 +42,17 @@ const DEMO_MAX_AGE_MS = 6 * 3_600_000;
 export interface Deps {
   provider: TrainStatusProvider;
   realNow: () => number;
+  /** Fetches live visibility for a station with no fresh cached reading; absent in tests. */
+  fetchFog?: (station: string) => Promise<number | null>;
 }
-export const defaultDeps = (): Deps => ({ provider: providerFromEnv(), realNow: Date.now });
+export const defaultDeps = (): Deps => ({
+  provider: providerFromEnv(),
+  realNow: Date.now,
+  fetchFog: process.env.FOG_ON_DEMAND === 'off' ? undefined : (code) => fetchStationFog(code),
+});
+
+/** A cached visibility reading older than this is refetched when a trip needs it. */
+const FOG_STALE_MS = 90 * 60_000;
 
 export function toTripDto(t: db.TripRecord, emailStatus: TripDto['emailStatus']): TripDto {
   return {
@@ -105,11 +115,21 @@ export async function createTrip(
   return toTripDto(trip, trip.email ? 'pending' : 'none');
 }
 
-async function loadFog(station: string, trip: db.TripRecord): Promise<FogDto> {
+async function loadFog(station: string, trip: db.TripRecord, deps: Deps): Promise<FogDto> {
   if (trip.sim.fogOverride) {
     return { station, visibilityM: SIM_FOG_VISIBILITY_M, fetchedAt: null, source: 'simulated' };
   }
-  const f = await db.getFog(station);
+  let f = await db.getFog(station);
+  const realNow = deps.realNow();
+  if (deps.fetchFog && (!f || realNow - f.fetchedAt > FOG_STALE_MS)) {
+    try {
+      const v = await deps.fetchFog(station);
+      f = { station, visibilityM: v, fetchedAt: realNow };
+      await db.putFog(f);
+    } catch (err) {
+      console.warn(JSON.stringify({ msg: 'on-demand fog failed', station, err: String(err) }));
+    }
+  }
   if (!f) return { station, visibilityM: null, fetchedAt: null, source: 'unavailable' };
   return { station, visibilityM: f.visibilityM, fetchedAt: f.fetchedAt, source: 'open-meteo' };
 }
@@ -192,7 +212,7 @@ export async function evaluateTrip(
   const realNow = deps.realNow();
   const trip = bundle.trip;
   const now = simNow(trip.sim, realNow);
-  const fog = await loadFog(trip.leg1.to, trip);
+  const fog = await loadFog(trip.leg1.to, trip, deps);
 
   const due = opts.force || trip.lastEvalAt == null || realNow - trip.lastEvalAt >= EVAL_ON_READ_MS;
   if (!trip.active || !due) {

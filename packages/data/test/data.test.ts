@@ -2,6 +2,8 @@ import { istHHMM, istToEpoch } from '@fogmode/shared';
 import { describe, expect, it } from 'vitest';
 import {
   DEMO_TRIP,
+  HUB_CODES,
+  hubs,
   laterServices,
   nextLeg2,
   planTrip,
@@ -13,11 +15,22 @@ import {
   trainsBetween,
 } from '../src';
 
-describe('sample data integrity', () => {
-  it('has ~12 stations and ~20 trains with unique ids', () => {
-    expect(stations.length).toBe(12);
-    expect(trains.length).toBeGreaterThanOrEqual(20);
+describe('all-India data integrity', () => {
+  it('covers thousands of stations and trains with unique ids', () => {
+    expect(stations.length).toBeGreaterThan(7000);
+    expect(trains.length).toBeGreaterThan(4000);
     expect(new Set(trains.map((t) => t.number)).size).toBe(trains.length);
+    expect(new Set(stations.map((s) => s.code)).size).toBe(stations.length);
+  });
+
+  it('uses today’s station codes and has every hub', () => {
+    for (const c of ['PRYJ', 'CSMT', 'DDU', 'MMCT']) expect(stationByCode.has(c)).toBe(true);
+    for (const c of ['ALD', 'CSTM', 'MGS', 'BCT']) expect(stationByCode.has(c)).toBe(false);
+    expect(hubs).toHaveLength(HUB_CODES.length);
+    for (const s of stations) {
+      expect(s.lat).toBeGreaterThan(5);
+      expect(s.lon).toBeGreaterThan(66);
+    }
   });
 
   it('every stop is a known station and times run forward', () => {
@@ -44,6 +57,13 @@ describe('sample data integrity', () => {
 });
 
 describe('timetable', () => {
+  it('finds trains between any two stations in India', () => {
+    expect(trainsBetween('HWH', 'NDLS').map((t) => t.number)).toContain('12301');
+    expect(trainsBetween('MAS', 'SBC').length).toBeGreaterThan(5);
+    expect(trainsBetween('CSMT', 'PUNE').length).toBeGreaterThan(5);
+    expect(trainsBetween('NDLS', 'HWH').map((t) => t.number)).not.toContain('12301');
+  });
+
   it('finds trains between stations', () => {
     expect(trainsBetween('GZB', 'NDLS').map((t) => t.number)).toContain('12815');
     expect(trainsBetween('NDLS', 'NDLS')).toHaveLength(0);

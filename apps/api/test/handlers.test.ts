@@ -2,6 +2,7 @@ import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handler as api } from '../src/handlers/api';
 import { handler as evaluator } from '../src/handlers/evaluator';
+import { hubs } from '@fogmode/data';
 import { currentVisibility, fetchFog, handler as fogFetcher } from '../src/handlers/fogFetcher';
 import { HttpProvider, providerFromEnv, SimulatedProvider } from '../src/provider';
 import { fakeAws } from './fakes';
@@ -33,16 +34,21 @@ const demo = {
 describe('api handler', () => {
   beforeEach(() => aws.reset());
 
-  it('GET /stations lists the sample stations', async () => {
+  it('GET /stations lists the major hubs', async () => {
     const r = await api(ev('GET /stations'));
     expect(r.statusCode).toBe(200);
-    expect(body(r).stations).toHaveLength(12);
-    expect(body(r).sample).toBe(true);
+    expect(body(r).stations.length).toBeGreaterThan(25);
+    expect(body(r).stations.map((s: { code: string }) => s.code)).toContain('HWH');
   });
 
   it('GET /trains filters by from/to and validates codes', async () => {
     const r = await api(ev('GET /trains', { qs: { from: 'NDLS', to: 'PNP' } }));
     expect(body(r).trains.length).toBeGreaterThan(3);
+    for (const t of body(r).trains) expect(t.stops).toHaveLength(2);
+    const far = await api(ev('GET /trains', { qs: { from: 'HWH', to: 'NDLS' } }));
+    expect(body(far).trains.map((t: { number: string }) => t.number)).toContain('12301');
+    const one = await api(ev('GET /trains', { qs: { from: 'NDLS' } }));
+    expect(one.statusCode).toBe(400);
     const bad = await api(ev('GET /trains', { qs: { from: 'nd' } }));
     expect(bad.statusCode).toBe(400);
     expect(body(bad).error.code).toBe('VALIDATION');
@@ -166,14 +172,17 @@ describe('fog fetcher', () => {
       );
     });
     const r = await fetchFog(fake as unknown as typeof fetch, now);
-    expect(r).toEqual({ stations: 12, withData: 12 });
+    expect(r).toEqual({ stations: hubs.length, withData: hubs.length });
     expect(aws.table.get('FOG#NDLS|LATEST')?.visibilityM).toBe(150);
   });
 
   it('the Lambda entry point ignores the (event, context) arguments (regression)', async () => {
     const fake = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify([])));
     const call = fogFetcher as unknown as (e: unknown, c: unknown) => Promise<unknown>;
-    await expect(call({}, { functionName: 'x' })).resolves.toEqual({ stations: 12, withData: 0 });
+    await expect(call({}, { functionName: 'x' })).resolves.toEqual({
+      stations: hubs.length,
+      withData: 0,
+    });
     fake.mockRestore();
   });
 

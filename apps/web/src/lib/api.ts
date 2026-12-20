@@ -45,13 +45,39 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** A station as the web app knows it: the API's StationDto plus search and board details. */
+export interface Station extends StationDto {
+  state: string;
+  /** Regular trains that stop here (busier stations rank higher in search). */
+  trains: number;
+  /** One of the major hubs on the nationwide fog board. */
+  hub: boolean;
+}
+type StationRow = [string, string, number, number, string, number, 0 | 1];
+
 const post = (body?: unknown): RequestInit => ({
   method: 'POST',
   body: JSON.stringify(body ?? {}),
 });
 
 export const api = {
-  stations: () => call<{ stations: StationDto[] }>('/stations').then((r) => r.stations),
+  /** Every station in India (a static file served with the site, ~140 KB gzipped). */
+  stations: async (): Promise<Station[]> => {
+    const res = await fetch('/stations.json');
+    if (!res.ok) throw new ApiError(res.status, 'HTTP', "Couldn't load stations");
+    const rows = (await res.json()) as StationRow[];
+    return rows.map(([code, name, lat, lon, state, trains, hub]) => ({
+      code,
+      name,
+      lat,
+      lon,
+      state,
+      trains,
+      hub: hub === 1,
+      // Unused on the web (the API owns transfer estimates); kept so it is a full StationDto.
+      transfer: { min: 3, mode: 5, max: 9 },
+    }));
+  },
   trains: (from?: string, to?: string) => {
     const q = new URLSearchParams();
     if (from) q.set('from', from);

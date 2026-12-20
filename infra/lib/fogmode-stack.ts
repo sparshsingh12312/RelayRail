@@ -103,7 +103,7 @@ export class FogModeStack extends Stack {
     };
     const apiFn = fn('api', 'api.ts', 1024, 15);
     const evaluatorFn = fn('evaluator', 'evaluator.ts', 1024, 60);
-    const fogFn = fn('fogFetcher', 'fogFetcher.ts', 256, 20);
+    const fogFn = fn('fogFetcher', 'fogFetcher.ts', 512, 20); // loads the all-India timetable
 
     table.grantReadWriteData(apiFn);
     table.grantReadWriteData(evaluatorFn);
