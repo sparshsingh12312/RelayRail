@@ -48,8 +48,8 @@ export function Shell({
     <div className="relative min-h-dvh overflow-x-hidden">
       <FogLayer visibilityM={visibilityM} />
       <OfflineBanner />
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-10">
-        <header className="flex items-center justify-between py-4">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-10 sm:max-w-2xl sm:px-6 lg:max-w-6xl lg:px-10">
+        <header className="flex items-center justify-between py-4 lg:py-6">
           <Link
             to="/"
             className="flex min-h-11 items-center gap-2 text-[17px] font-extrabold tracking-tight text-ink"
@@ -61,7 +61,7 @@ export function Shell({
           </span>
         </header>
         <main className="flex flex-1 flex-col">{children}</main>
-        <footer className="mt-10 space-y-1 text-xs leading-relaxed text-haze">
+        <footer className="mt-10 max-w-3xl space-y-1 text-xs leading-relaxed text-haze lg:mt-16 lg:border-t lg:border-white/10 lg:pt-6">
           <p>
             Sample timetable with invented trains, and a simulated train feed: India has no public
             real-time train-status API, and we don't scrape one.

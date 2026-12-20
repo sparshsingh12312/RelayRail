@@ -190,46 +190,54 @@ export function Trip() {
   const simErr = (sim.error ?? evaluate.error) as ApiError | null;
   return (
     <Shell visibilityM={v.fog.visibilityM}>
-      <div className="space-y-5" data-testid="dashboard" data-level={v.level}>
-        <Gauge level={v.level} percent={v.percent} sentence={v.sentence} />
-        <p className="text-center text-[15px] font-medium text-ink">{levelAdvice[v.level]}</p>
-        <Freshness stalenessMin={v.stalenessMin} patchy={v.patchy} />
-        {v.level !== 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
-        <LegTimeline view={v} stationName={stations.name} />
-        <FogCard fog={v.fog} stationName={stations.name(v.trip.leg1.to)} />
-        {v.level === 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
-        <EmailBox view={v} />
-        {v.trip.demo && (
-          <SimPanel
-            view={v}
-            busy={busy}
-            onSim={(r) => sim.mutate(r)}
-            onEvaluate={() => evaluate.mutate()}
-          />
-        )}
-        {simErr && (
-          <p role="alert" className="rounded-xl bg-missed/15 p-3 text-sm text-red-200">
-            {simErr.message}
-          </p>
-        )}
-        {timeline.data && timeline.data.evaluations.length > 1 && (
-          <DecisionChart timeline={timeline.data} />
-        )}
-        {!v.trip.active && (
-          <p className="text-center text-sm text-haze">
-            This trip has ended, so we've stopped checking it.
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm('Delete this trip and your email? This cannot be undone.'))
-              del.mutate();
-          }}
-          className="mx-auto flex min-h-11 items-center gap-2 text-sm text-haze underline underline-offset-4 hover:text-ink"
-        >
-          <Trash2 size={16} aria-hidden="true" /> Delete this trip
-        </button>
+      <div
+        className="space-y-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10 lg:space-y-0 lg:pt-4"
+        data-testid="dashboard"
+        data-level={v.level}
+      >
+        <div className="space-y-5 lg:sticky lg:top-6 lg:rounded-3xl lg:border lg:border-white/10 lg:bg-white/[0.03] lg:p-6">
+          <Gauge level={v.level} percent={v.percent} sentence={v.sentence} />
+          <p className="text-center text-[15px] font-medium text-ink">{levelAdvice[v.level]}</p>
+          <Freshness stalenessMin={v.stalenessMin} patchy={v.patchy} />
+          {v.level !== 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
+        </div>
+        <div className="space-y-5">
+          <LegTimeline view={v} stationName={stations.name} />
+          <FogCard fog={v.fog} stationName={stations.name(v.trip.leg1.to)} />
+          {v.level === 'SAFE' && <PlanBCard planB={v.planB} level={v.level} />}
+          <EmailBox view={v} />
+          {v.trip.demo && (
+            <SimPanel
+              view={v}
+              busy={busy}
+              onSim={(r) => sim.mutate(r)}
+              onEvaluate={() => evaluate.mutate()}
+            />
+          )}
+          {simErr && (
+            <p role="alert" className="rounded-xl bg-missed/15 p-3 text-sm text-red-200">
+              {simErr.message}
+            </p>
+          )}
+          {timeline.data && timeline.data.evaluations.length > 1 && (
+            <DecisionChart timeline={timeline.data} />
+          )}
+          {!v.trip.active && (
+            <p className="text-center text-sm text-haze">
+              This trip has ended, so we've stopped checking it.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('Delete this trip and your email? This cannot be undone.'))
+                del.mutate();
+            }}
+            className="mx-auto flex min-h-11 items-center gap-2 text-sm text-haze underline underline-offset-4 hover:text-ink"
+          >
+            <Trash2 size={16} aria-hidden="true" /> Delete this trip
+          </button>
+        </div>
       </div>
     </Shell>
   );
