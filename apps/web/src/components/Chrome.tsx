@@ -40,16 +40,22 @@ export function OfflineBanner() {
 export function Shell({
   children,
   visibilityM,
+  wide = false,
 }: {
   children: ReactNode;
   visibilityM?: number | null;
+  /** Let the page content run edge to edge (header and footer stay in the column). */
+  wide?: boolean;
 }) {
+  const column = 'mx-auto w-full max-w-md px-4 sm:max-w-2xl sm:px-6 lg:max-w-6xl lg:px-10';
   return (
     <div className="relative min-h-dvh overflow-x-hidden">
       <FogLayer visibilityM={visibilityM} />
       <OfflineBanner />
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-10 sm:max-w-2xl sm:px-6 lg:max-w-6xl lg:px-10">
-        <header className="flex items-center justify-between py-4 lg:py-6">
+      <div className={`relative z-10 flex min-h-dvh flex-col pb-10 ${wide ? '' : column}`}>
+        <header
+          className={`flex items-center justify-between py-4 lg:py-6 ${wide ? `${column} absolute inset-x-0 top-0 z-30` : ''}`}
+        >
           <Link
             to="/"
             className="flex min-h-11 items-center gap-2 text-[17px] font-extrabold tracking-tight text-ink"
@@ -61,23 +67,25 @@ export function Shell({
           </span>
         </header>
         <main className="flex flex-1 flex-col">{children}</main>
-        <footer className="mt-10 max-w-3xl space-y-1 text-xs leading-relaxed text-haze lg:mt-16 lg:border-t lg:border-white/10 lg:pt-6">
-          <p>
-            Sample timetable with invented trains, and a simulated train feed: India has no public
-            real-time train-status API, and we don't scrape one.
-          </p>
-          <p>
-            Visibility data by{' '}
-            <a
-              className="underline underline-offset-2"
-              href="https://open-meteo.com/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open-Meteo.com
-            </a>{' '}
-            (CC BY 4.0). Built on AWS.
-          </p>
+        <footer className={`mt-10 space-y-1 ${wide ? column : 'max-w-3xl'}`}>
+          <div className="max-w-3xl space-y-1 text-xs leading-relaxed text-haze lg:mt-16 lg:border-t lg:border-white/10 lg:pt-6">
+            <p>
+              Sample timetable with invented trains, and a simulated train feed: India has no public
+              real-time train-status API, and we don't scrape one.
+            </p>
+            <p>
+              Visibility data by{' '}
+              <a
+                className="underline underline-offset-2"
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open-Meteo.com
+              </a>{' '}
+              (CC BY 4.0). Built on AWS.
+            </p>
+          </div>
         </footer>
       </div>
     </div>
